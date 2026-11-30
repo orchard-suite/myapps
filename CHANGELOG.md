@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.1](https://github.com/orchard-suite/myapps/compare/v1.0.0...v1.0.1) (2026-11-30)
+
+### Bug Fixes
+
+* **myapps:** release through the pipeline kit ([adb5200](https://github.com/orchard-suite/myapps/commit/adb5200f250dbef9f48e5f12b07ff420995f1375))
+
 ## [1.0.0](https://github.com/orchard-suite/myapps/compare/v0.0.48...v1.0.0) (2026-11-23)
 
 ### ⚠ BREAKING CHANGES
