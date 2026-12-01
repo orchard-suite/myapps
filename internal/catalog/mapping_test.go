@@ -257,3 +257,11 @@ func TestLogoOf(t *testing.T) {
 		}
 	}
 }
+
+func TestARecordWithNoRelationsReadsThroughARenamedRelation(t *testing.T) {
+	m := workMappings()
+	got := m.Normalize(MapGroups, records(t, `[{"blueprint":"security_group","key":"g-empty","title":"Empty"}]`))
+	if len(got) != 1 || len(got[0].Relations["members"]) != 0 || got[0].Fields == nil {
+		t.Fatalf("a group with no relations reads as %+v", got)
+	}
+}

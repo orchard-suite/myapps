@@ -32,6 +32,8 @@ const (
 	MapServices    MappingKind = "services"
 	MapAPIs        MappingKind = "apis"
 	MapTeams       MappingKind = "teams"
+	MapDepartments MappingKind = "departments"
+	MapOfferings   MappingKind = "offerings"
 )
 
 // Part is one part of a source: a field, or a relation to another source.
@@ -65,7 +67,9 @@ type MappingSpec struct {
 }
 
 // MappingSpecs are every kind of thing My Apps reads, in the order the
-// Mappings page shows them. A kind's parts point only at kinds before it.
+// Mappings page shows them. A kind's parts point only at kinds before it,
+// or at itself. Departments and offerings have no default: an estate
+// that keeps a service catalog maps them.
 var MappingSpecs = []MappingSpec{
 	{Kind: MapPeople, Title: "People", About: "Everyone who may sign in. My Apps finds the person signed in by any of their emails.", Parts: []Part{
 		{Name: "email", Title: "Email", About: "The person's main address."},
@@ -102,7 +106,25 @@ var MappingSpecs = []MappingSpec{
 	{Kind: MapAPIs, Title: "APIs", About: "APIs. An outside one may be a SaaS application.", Parts: []Part{
 		{Name: "external", Title: "Outside", About: "True for an API someone else runs."},
 	}},
-	{Kind: MapTeams, Title: "Teams", About: "Who owns an application."},
+	{Kind: MapTeams, Title: "Teams", About: "Who owns an application or an offering."},
+	{Kind: MapDepartments, Title: "Departments", About: "Who offers each service. Offerings are grouped by the department that owns them, and an ask about one goes where its department says.", Parts: []Part{
+		{Name: "request_kind", Title: "Request kind", About: "A field with the prefix of the Vantage request kind that asks about this department's offerings go to. None, or empty, uses the portal's own."},
+		{Name: "request_scope", Title: "Request scope", About: "A field with the Vantage scope those asks are filed under. None, or empty, uses the portal's own."},
+	}},
+	{Kind: MapOfferings, Title: "Service offerings", About: "What each department and team offers the rest of the organization. Mapped, every page links a Services page that lists them, and a person asks for one there.", Parts: []Part{
+		{Name: "summary", Title: "Summary", About: "One line on what it is."},
+		{Name: "level", Title: "Level", About: "An area, or an offering in one.", Values: []string{"area", "offering"}},
+		{Name: "how", Title: "How you get it", About: "Do it yourself through an Orrery action, ask us, or talk to us.", Values: []string{"do_it_yourself", "ask_us", "talk_to_us"}},
+		{Name: "stage", Title: "Stage", About: "Retired ones are never shown, and planned ones only to admins.", Values: []string{"planned", "pilot", "offered", "retiring", "retired"}},
+		{Name: "audience", Title: "Audience", About: "Who it is for, in plain words."},
+		{Name: "target_time", Title: "Target time", About: "How long it usually takes."},
+		{Name: "cost_to_you", Title: "Cost to you", Values: []string{"free", "charged_to_program", "quoted"}},
+		{Name: "page", Title: "Page", About: "The address of its page."},
+		{Name: "action", Title: "Action", About: "For do it yourself, the id of the Orrery action that does it."},
+		{Name: "department", Title: "Department", About: "The department that owns it.", Relation: true, To: MapDepartments},
+		{Name: "team", Title: "Team", About: "The team that owns it.", Relation: true, To: MapTeams},
+		{Name: "parent", Title: "Extends", About: "The offering or area it extends.", Relation: true, To: MapOfferings},
+	}},
 }
 
 // SpecOf is a kind's spec.
@@ -272,6 +294,12 @@ func (s Mappings) Normalize(kind MappingKind, records []orrery.Record) []orrery.
 		}
 		n.Fields = maps.Clone(r.Fields)
 		n.Relations = maps.Clone(r.Relations)
+		if n.Fields == nil {
+			n.Fields = map[string]json.RawMessage{}
+		}
+		if n.Relations == nil {
+			n.Relations = map[string][]orrery.Ref{}
+		}
 		for _, p := range spec.Parts {
 			hub := src.Name(p.Name)
 			if p.Relation {
@@ -294,12 +322,6 @@ func (s Mappings) Normalize(kind MappingKind, records []orrery.Record) []orrery.
 				raw = addressOf(raw)
 			}
 			n.Fields[p.Name] = raw
-		}
-		if n.Fields == nil {
-			n.Fields = map[string]json.RawMessage{}
-		}
-		if n.Relations == nil {
-			n.Relations = map[string][]orrery.Ref{}
 		}
 		out = append(out, n)
 	}

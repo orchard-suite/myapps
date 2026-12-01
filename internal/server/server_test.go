@@ -30,6 +30,8 @@ type fakeSource struct {
 	entra bool
 	t     *testing.T
 	err   error
+	// more adds to the directory, for a test that needs more than tiles.
+	more func(*catalog.Directory)
 }
 
 func (f *fakeSource) Directory(context.Context) (catalog.Directory, error) {
@@ -37,7 +39,11 @@ func (f *fakeSource) Directory(context.Context) (catalog.Directory, error) {
 		d := productDirectory(f.t)
 		return d, f.err
 	}
-	return catalog.Directory{Capabilities: categories, Apps: f.apps, Teams: []catalog.Category{{Key: "it", Name: "IT Operations"}}}, f.err
+	d := catalog.Directory{Capabilities: categories, Apps: f.apps, Teams: []catalog.Category{{Key: "it", Name: "IT Operations"}}}
+	if f.more != nil {
+		f.more(&d)
+	}
+	return d, f.err
 }
 
 // productDirectory is the catalog package's products fixture as the

@@ -63,6 +63,8 @@ application links to the outside API it is. It lives in Orrery as
   are kept in the browser's local storage only.
 - Every page has a **palette**: ⌘K (Ctrl K), or `/` when not typing,
   finds any app you may open, any action, and any page.
+- `/offerings` for everyone, when the estate maps a service catalog: what
+  each department offers, and the way to get each. See **Services**.
 - `/landscape` every shown application as one wall, for everyone. See
   **The landscape**. `/suite` moved here.
 - `/analytics` for the platform team: one lens at a time over the
@@ -113,7 +115,9 @@ it knows the estate. A kind never saved reads from the names Orrery's
 own pushers use: `entra_user` (`email`, `enabled`), `entra_group`
 (`members`, `dynamic`), `entra_app`, `entra_app_role_assignment` (`app`,
 `user`, `group`), `sw_workload` (`url`), `sw_service` (`origin`: `built`
-or `adopted`), `sw_api` (`external`), and `team`. Assignments may instead
+or `adopted`), `sw_api` (`external`), and `team`. Departments and service offerings
+have no default: an estate that keeps a service catalog maps them (see
+**Services**). Assignments may instead
 be kept on the Entra apps, as relations to the people and the groups. A
 workload's address may be a list of host names, such as an ingress's
 `hosts`: the first is read, as https. A
@@ -244,6 +248,62 @@ no requests.
 
 No log line and no trace span carries a person's address or the token.
 `myapps.graft.call` counts the calls by operation (`send`, `list`) and
+outcome (`ok`, `refused`, `failed`).
+
+## Services
+
+An estate may keep a service catalog in Orrery: what each department and
+team offers the rest of the organization, each offering an entity of a
+blueprint the estate defines. Map it on **Admin, Sources** as **Service
+offerings**, and its owners as **Departments**, and every page links
+**Services** at `/offerings`. Unmapped, there is no page and no link.
+
+An offering's parts, each mapped to the estate's own field or relation:
+`summary` (one line), `level` (`area` or `offering`), `how`
+(`do_it_yourself`, `ask_us`, or `talk_to_us`), `stage` (`planned`,
+`pilot`, `offered`, `retiring`, or `retired`), `audience` (plain words),
+`target_time`, `cost_to_you` (`free`, `charged_to_program`, or `quoted`),
+`page` (the address of its page), `action` (the Orrery action that does
+it), and the relations `department`, `team`, and `parent` (the offering
+or area it extends). The estate may word any of those values in its own
+way, as for any mapped value. A department's parts are `request_kind` and
+`request_scope`: the Vantage request kind and scope its asks go to.
+
+- **The list.** Offerings grouped by the department that owns them, by
+  name, with Other last for one whose department the hub does not hold.
+  Areas come first, each with every offering that extends it under it.
+  Each shows its summary, its cost, its usual time, who it is for, its
+  team, and a link to its page. A retired offering is never shown. A
+  planned one is shown only to admins, marked, and takes no ask.
+- **Do it yourself** opens the offering's Orrery action, as Things you can
+  do does, and only for someone Orrery lets run it.
+- **Ask us** and **Talk to us** open a form: a line on what you need and
+  more about it. My Apps files it as a request in Vantage, through the
+  hub's event door (`POST /api/v1/events`, a `vantage.request.filed`
+  CloudEvent), in the request kind and scope the offering's department
+  names, or `VANTAGE_REQUEST_KIND` and `VANTAGE_REQUEST_SCOPE`. The asker
+  is the person the front door signed in; the request carries the
+  offering's key and the way as the labels `offering` and `way`, so the
+  request kind must declare both. The same ask sent twice files one
+  request. Nothing the browser sends names the person, the kind, the
+  scope, or the way.
+
+My Apps signs in to Vantage as a module app (Vantage's `docs/deploy.md`,
+"Modules"): an app-only token from the issuer, for a client assertion
+read from `VANTAGE_ASSERTION_FILE` on every sign-in, such as a workload's
+federated token. Register its client on the hub for every request kind it
+files into. With any of `VANTAGE_URL`, `VANTAGE_TOKEN_URL`,
+`VANTAGE_CLIENT_ID`, `VANTAGE_SCOPE`, `VANTAGE_ASSERTION_FILE`, or
+`PUBLIC_URL` unset, the page lists and offers no ask, and one log line
+at start names what is not set. An offering whose department and the
+portal both leave the kind or the scope empty offers no ask.
+
+An ask is a `POST` taken only from a page whose origin is `PUBLIC_URL`,
+and never while an admin views as someone else. When Vantage holds no
+person by the asker's address, the form says to sign in to Vantage once.
+Any other refusal names the estate's setup, so it goes to the log and the
+form says only that the ask could not be filed, keeping what was written.
+`myapps.vantage.call` counts the calls by operation (`token`, `file`) and
 outcome (`ok`, `refused`, `failed`).
 
 ## Logos
@@ -388,6 +448,13 @@ curl -H 'X-Forwarded-Email: user@example.com' -H 'X-Forwarded-Groups: Staff' loc
 | `ORRERY_PUBLIC_URL` | where people open Orrery, such as `https://orrery.example.com`. Set, the page lists the self-service actions the person may run, each a link into Orrery's form for it; Request access links to Orrery's form; the approvals count links to Orrery's list; and each card links to its page there | unset: no actions, requests, approvals, or Orrery links |
 | `GRAFT_URL` | the Graft request desk's token port, such as `http://graft.example.com:8081`. Set with `GRAFT_TOKEN_FILE` and `PUBLIC_URL`, people report problems and see their requests at `/requests` | unset: no requests |
 | `GRAFT_TOKEN_FILE` | the path of a file that holds My Apps' intake token for Graft, and nothing else. It is read on every call. The token itself is never an environment variable | unset: no requests |
+| `VANTAGE_URL` | the Vantage hub asks about service offerings are filed in, such as `https://vantage.example.com`. Set with the four below and `PUBLIC_URL`, the Services page offers Ask | unset: no asks |
+| `VANTAGE_TOKEN_URL` | the issuer's token endpoint My Apps signs in to Vantage at | unset: no asks |
+| `VANTAGE_CLIENT_ID` | My Apps' module client at the issuer, registered on the hub for its request kinds | unset: no asks |
+| `VANTAGE_SCOPE` | the hub's scope at the issuer, such as `api://<hub client id>/.default` | unset: no asks |
+| `VANTAGE_ASSERTION_FILE` | the path of a file holding the client assertion, such as a workload's federated token; read on every sign-in | unset: no asks |
+| `VANTAGE_REQUEST_KIND` | the request kind prefix an ask goes to when its department names none | unset: only departments that name one take asks |
+| `VANTAGE_REQUEST_SCOPE` | the Vantage scope an ask is filed under when its department names none | unset: only departments that name one take asks |
 | `SIGNOUT_URL` | where the front door signs a person out of this app, such as `/oauth2/sign_out`; set, the header carries Sign out | unset: no sign-out link |
 | `ORG_NAME` | the name over the tiles | `My Apps` |
 | `ORG_ICON` | the organization's logo, an icon name in Orrery, drawn in place of My Apps' mark once read | unset: My Apps' mark |
@@ -408,8 +475,9 @@ every Orrery call. Metrics: `http.server.request.duration`,
 `myapps.landscape.read` by outcome, `myapps.icon.read` by outcome,
 `myapps.catalog.age`, `myapps.tile.open` by top business capability,
 `myapps.admin.change` by kind and outcome, `myapps.graft.call` by
-operation and outcome, a client span for every call to Graft named for
-its operation, never its address,
+operation and outcome, `myapps.vantage.call` by operation and outcome, a
+client span for every call to Graft or Vantage named for its operation,
+never its address,
 `myapps.browser.batches` by outcome, `process.cpu.time`, and
 `process.memory.usage`. The page runs the Grafana Faro SDK as `myapps-web`,
 posting to `/api/telemetry`. Its events are `tile.open` by top business

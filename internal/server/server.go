@@ -1,6 +1,7 @@
 // Package server answers on two ports, one per kind of caller:
 //
-//   - Session: the pages (apps, the landscape, coverage, admin, requests),
+//   - Session: the pages (apps, services, the landscape, coverage, admin,
+//     requests),
 //     /v1/apps, /v1/landscape, and the icons. Trusts the front door's identity
 //     headers, so only the front door may reach it.
 //   - Open: /healthz and the browser telemetry relay. Trusts nothing and
@@ -22,6 +23,7 @@ import (
 
 	"github.com/orchard-suite/myapps/internal/catalog"
 	"github.com/orchard-suite/myapps/internal/graft"
+	"github.com/orchard-suite/myapps/internal/vantage"
 )
 
 // Service is the portal's name in its logs, spans, and metrics, and the
@@ -38,7 +40,7 @@ var assetFS embed.FS
 var pages = map[string]*template.Template{}
 
 func init() {
-	for _, name := range []string{"apps", "landscape", "coverage", "admin", "requests", "message"} {
+	for _, name := range []string{"apps", "offerings", "landscape", "coverage", "admin", "requests", "message"} {
 		pages[name] = template.Must(template.New("layout.html").Funcs(funcs).Funcs(template.FuncMap{"icon": func(string, string) string { return "" }}).ParseFS(templateFS, "templates/layout.html", "templates/"+name+".html"))
 	}
 }
@@ -65,6 +67,9 @@ type Config struct {
 	// SignOutURL is where the front door signs a person out of this app;
 	// empty, the page offers no sign-out.
 	SignOutURL string
+	// Requests is where an ask about an offering goes in Vantage when its
+	// department names no kind or scope of its own.
+	Requests catalog.RequestRoute
 }
 
 // The front door's roles. Admin opens everything; Platform opens coverage
@@ -97,6 +102,9 @@ type Parts struct {
 	// Desk is the request desk people report problems to; nil, the portal
 	// offers no requests.
 	Desk *graft.Client
+	// Asks files asks about service offerings in Vantage; nil, the
+	// Services page offers no Ask.
+	Asks *vantage.Client
 	// Relay answers the browser's telemetry batches.
 	Relay   http.Handler
 	Metrics *Metrics
@@ -111,6 +119,7 @@ type Server struct {
 	icons    *catalog.Icons
 	curator  catalog.Curator
 	desk     *graft.Client
+	asks     *vantage.Client
 	pages    map[string]*template.Template
 	relay    http.Handler
 	metrics  *Metrics
@@ -140,7 +149,7 @@ func New(cfg Config, p Parts, log *slog.Logger) (*Server, error) {
 	}
 	cfg.OrreryURL = strings.TrimRight(cfg.OrreryURL, "/")
 	icons := p.Icons
-	s := &Server{cfg: cfg, cache: p.Tiles, coverage: p.Coverage, actions: p.Actions, icons: icons, curator: p.Curator, desk: p.Desk, pages: map[string]*template.Template{}, relay: p.Relay, metrics: p.Metrics, log: log, gate: gate, admin: admin, platform: platform}
+	s := &Server{cfg: cfg, cache: p.Tiles, coverage: p.Coverage, actions: p.Actions, icons: icons, curator: p.Curator, desk: p.Desk, asks: p.Asks, pages: map[string]*template.Template{}, relay: p.Relay, metrics: p.Metrics, log: log, gate: gate, admin: admin, platform: platform}
 	// A page draws a logo only for an icon held, and a monogram otherwise.
 	for name, page := range pages {
 		bound, err := page.Clone()
@@ -168,6 +177,10 @@ func (s *Server) refuse(w http.ResponseWriter, r *http.Request, status int, mess
 func (s *Server) Session() http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("GET /{$}", s.gate.Func(s.pageApps))
+	mux.Handle("GET "+offeringsPath, s.gate.Func(s.pageOfferings))
+	if s.asksOn() {
+		mux.Handle("POST "+offeringsPath+"/{key}/ask", s.gate.Wrap(door.SameOrigin(strings.TrimRight(s.cfg.PublicURL, "/"), s.log, http.HandlerFunc(s.askOffering))))
+	}
 	mux.Handle("GET /landscape", s.gate.Func(s.pageLandscape))
 	mux.Handle("GET /suite", s.gate.Func(func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/landscape", http.StatusMovedPermanently)
@@ -505,6 +518,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, page
 		data["People"] = s.cache.Get(r.Context()).Value.Access.Emails()
 	}
 	data["Requests"] = s.requestsOn()
+	data["Services"] = offeringsOn(s.cache.Get(r.Context()).Value)
 	data["SignOut"] = s.cfg.SignOutURL
 	data["Nav"] = page
 	data["Org"] = s.cfg.Org

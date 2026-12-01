@@ -51,8 +51,9 @@ const readTimeout = 8 * time.Second
 
 // Directory reads the business capabilities, the applications, the Entra
 // apps, workloads, open-source services, and outside APIs they may be
-// paired with, who holds what in Entra, the
-// teams, the dismissed suggestions, and how many approvals wait. A
+// paired with, who holds what in Entra, the teams, the departments and
+// their service offerings, the dismissed suggestions, and how many
+// approvals wait. A
 // blueprint the hub does not have reads as empty; any other failed read
 // fails the whole read, so a blip never takes tiles away.
 func (o *Orrery) Directory(ctx context.Context) (Directory, error) {
@@ -104,6 +105,8 @@ func (o *Orrery) Directory(ctx context.Context) (Directory, error) {
 		Suggestions:  SuggestionsOf(apps, entra, Found{Workloads: read[MapWorkloads], Services: read[MapServices], APIs: read[MapAPIs]}, ignored),
 		Access:       access,
 		Teams:        Categories(read[MapTeams]),
+		Offerings:    Offerings(read[MapOfferings]),
+		Departments:  Departments(read[MapDepartments]),
 		Waiting:      len(waiting),
 		Mappings:     src,
 	}, nil
