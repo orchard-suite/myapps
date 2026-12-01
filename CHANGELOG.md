@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0](https://github.com/orchard-suite/myapps/compare/v1.0.1...v1.1.0) (2026-12-01)
+
+### Features
+
+* **myapps:** list service offerings and file asks ([8ca2555](https://github.com/orchard-suite/myapps/commit/8ca2555143ebaf65c8267065278ee6af5e2a229b))
+
+### Bug Fixes
+
+* **myapps:** read a record with no relations ([13ee400](https://github.com/orchard-suite/myapps/commit/13ee4009a4a56ef69b90edea764a94c335916363))
+
 ## [1.0.1](https://github.com/orchard-suite/myapps/compare/v1.0.0...v1.0.1) (2026-11-30)
 
 ### Bug Fixes
