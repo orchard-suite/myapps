@@ -272,6 +272,12 @@ func (s Mappings) Normalize(kind MappingKind, records []orrery.Record) []orrery.
 		}
 		n.Fields = maps.Clone(r.Fields)
 		n.Relations = maps.Clone(r.Relations)
+		if n.Fields == nil {
+			n.Fields = map[string]json.RawMessage{}
+		}
+		if n.Relations == nil {
+			n.Relations = map[string][]orrery.Ref{}
+		}
 		for _, p := range spec.Parts {
 			hub := src.Name(p.Name)
 			if p.Relation {
@@ -294,12 +300,6 @@ func (s Mappings) Normalize(kind MappingKind, records []orrery.Record) []orrery.
 				raw = addressOf(raw)
 			}
 			n.Fields[p.Name] = raw
-		}
-		if n.Fields == nil {
-			n.Fields = map[string]json.RawMessage{}
-		}
-		if n.Relations == nil {
-			n.Relations = map[string][]orrery.Ref{}
 		}
 		out = append(out, n)
 	}
