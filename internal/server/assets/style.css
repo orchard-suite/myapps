@@ -1279,3 +1279,33 @@ main.fill > .banner { flex: none; margin: 0 0 10px; }
 .rstate.stopped { background: var(--surface-2); color: var(--ink-2); }
 .ranswer { color: var(--ink-2); font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .rticket { font-size: 14px; }
+
+/* Services: what each department offers, and the way to ask for one. */
+.svcs { max-width: 860px; margin: 0 auto; display: grid; gap: 22px; }
+.svcs h1 { margin: 0; font-size: 26px; }
+.svcs .sub, .svcs .banner, .svcs .reqnone { margin: 0; }
+.svcgroup h2 { margin: 0 0 12px; font-size: 18px; display: flex; align-items: baseline; gap: 8px; }
+.svcgroup h2 .dim { font-size: 13px; font-weight: 500; }
+.svclist, .svcext { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.svclist > .svc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; box-shadow: var(--shadow-1); display: grid; gap: 10px; }
+.svclist > .svc.area { border-left: 3px solid var(--accent); }
+.svcext { border-top: 1px solid var(--line); padding-top: 10px; gap: 12px; }
+.svcext > .svc { display: grid; gap: 8px; padding-left: 14px; border-left: 2px solid var(--line-2); }
+.svchead { display: grid; gap: 6px; scroll-margin-top: 80px; }
+.svchead h3 { margin: 0; font-size: 15.5px; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; overflow-wrap: anywhere; }
+.svchead p { margin: 0; }
+.svcsum { color: var(--ink-2); font-size: 14.5px; text-wrap: pretty; }
+.chip.stage { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+.svcact { display: flex; flex-wrap: wrap; gap: 8px; }
+.svcask { padding: 0; box-shadow: none; }
+.svcask > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; font-size: 14px; color: var(--accent); list-style: none; }
+.svcask > summary::-webkit-details-marker { display: none; }
+.svcask > summary::before { content: "+ "; }
+.svcask[open] > summary::before { content: "- "; }
+.svcask > form, .svcask > .reqerr { margin: 0 14px 14px; }
+.svcask input {
+  width: 100%; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2);
+  background: var(--surface); color: var(--ink); font-size: 16px; box-shadow: var(--shadow-1);
+}
+.svcask input:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus); }
+.svcask textarea { min-height: 110px; }

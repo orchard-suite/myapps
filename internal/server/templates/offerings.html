@@ -1,0 +1,47 @@
+{{define "title"}}Services · {{.Org}}{{end}}
+{{define "content"}}
+<div class="svcs">
+<h1>Services</h1>
+<p class="sub">What each department offers the rest of the organization, and how you get it.</p>
+{{if .Catalog.Stale}}<div class="banner" role="status"><strong>The catalog could not be read just now.</strong> This is the last list that could.</div>{{end}}
+{{with .Asked}}<div class="banner ok" role="status"><strong>Sent as {{.}}.</strong> The team answers you in Vantage.</div>{{end}}
+{{if .Viewing}}<p class="reqnone">Asks belong to the person who sends them. You cannot ask while you view as someone else.</p>{{end}}
+{{if not .Groups}}<p class="reqnone">No services are listed yet.</p>{{end}}
+{{range .Groups}}
+<section class="svcgroup" aria-labelledby="d-{{.Department.Key}}">
+  <h2 id="d-{{.Department.Key}}">{{.Department.Name}}<span class="dim">{{len .Entries}}</span></h2>
+  <ol class="svclist">
+  {{range .Entries}}
+    <li class="svc{{if .Item.Area}} area{{end}}">
+      {{template "offering" .Item}}
+      {{with .Extends}}<ol class="svcext" aria-label="Extends it">
+        {{range .}}<li class="svc">{{template "offering" .}}</li>{{end}}
+      </ol>{{end}}
+    </li>
+  {{end}}
+  </ol>
+</section>
+{{end}}
+</div>
+{{end}}
+
+{{define "offering"}}
+<div class="svchead" id="o-{{.Key}}">
+  <h3>{{.Title}}{{if .Area}} <span class="chip">Area</span>{{end}}{{with .StageWords}} <span class="chip stage">{{.}}</span>{{end}}</h3>
+  {{with .Summary}}<p class="svcsum">{{.}}</p>{{end}}
+  <p class="reqmeta">{{if not (or .DoURL .CanAsk)}}{{with .HowWords}}<span class="rstate">{{.}}</span>{{end}}{{end}}{{with .CostWords}}<span>{{.}}</span>{{end}}{{with .TargetTime}}<span>Usually {{.}}</span>{{end}}{{with .AudienceWords}}<span>For {{.}}</span>{{end}}{{with .TeamName}}<span>From {{.}}</span>{{end}}</p>
+  {{if or .DoURL .Page}}<p class="svcact">{{with .DoURL}}<a class="button small" href="{{.}}" data-action>Do it yourself</a>{{end}}{{with .Page}}<a class="button ghost small" href="{{.}}" target="_blank" rel="noopener">Read more</a>{{end}}</p>{{end}}
+</div>
+{{if .CanAsk}}<details class="card reqform svcask"{{if .Form.Offering}} open{{end}}>
+  <summary>{{.HowWords}}</summary>
+  {{with .Form.Error}}<p class="reqerr" role="alert">{{.}}</p>{{end}}
+  <form method="post" action="/offerings/{{.Key}}/ask">
+    <label for="t-{{.Key}}">What you need, in a line</label>
+    <input id="t-{{.Key}}" name="title" required minlength="3" maxlength="200" autocomplete="off" value="{{.Form.Title}}">
+    <label for="b-{{.Key}}">More about it</label>
+    <textarea id="b-{{.Key}}" name="body" rows="5" maxlength="16000" placeholder="What it is for, and by when.">{{.Form.Body}}</textarea>
+    <p class="reqnote">Never write a password or a key here. Your ask goes to Vantage with your sign-in address.</p>
+    <button type="submit" class="button">Send</button>
+  </form>
+</details>{{end}}
+{{end}}

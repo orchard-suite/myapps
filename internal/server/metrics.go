@@ -19,6 +19,7 @@ type Metrics struct {
 	iconReads      metric.Int64Counter
 	changes        metric.Int64Counter
 	deskCalls      metric.Int64Counter
+	vantageCalls   metric.Int64Counter
 }
 
 // NewMetrics registers the instruments. catalogAge is read once per export,
@@ -53,6 +54,10 @@ func NewMetrics(catalogAge func() time.Duration) (*Metrics, error) {
 	if err != nil {
 		return nil, err
 	}
+	vantageCalls, err := m.Int64Counter(Service+".vantage.call", metric.WithDescription("Calls made to file an ask about a service offering, by operation (token, to the issuer, or file, to Vantage) and outcome: ok, refused (Vantage holds no such person), or failed."))
+	if err != nil {
+		return nil, err
+	}
 	age, err := m.Float64ObservableGauge(Service+".catalog.age", metric.WithUnit("s"), metric.WithDescription("Seconds since the tiles were last read from Orrery with success."))
 	if err != nil {
 		return nil, err
@@ -64,7 +69,7 @@ func NewMetrics(catalogAge func() time.Duration) (*Metrics, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Metrics{catalogReads: catalogReads, actionReads: actionReads, landscapeReads: landscapeReads, tileOpens: tileOpens, iconReads: iconReads, changes: changes, deskCalls: deskCalls}, nil
+	return &Metrics{catalogReads: catalogReads, actionReads: actionReads, landscapeReads: landscapeReads, tileOpens: tileOpens, iconReads: iconReads, changes: changes, deskCalls: deskCalls, vantageCalls: vantageCalls}, nil
 }
 
 // CatalogRead counts one read of the catalog: ok or failed.
@@ -102,4 +107,10 @@ func (m *Metrics) Change(ctx context.Context, kind, outcome string) {
 // list) and outcome: ok, refused, or failed.
 func (m *Metrics) GraftCall(ctx context.Context, operation, outcome string) {
 	m.deskCalls.Add(ctx, 1, metric.WithAttributes(attribute.String("operation", operation), attribute.String("outcome", outcome)))
+}
+
+// VantageCall counts one call made to file an ask, by operation (token or
+// file) and outcome: ok, refused, or failed.
+func (m *Metrics) VantageCall(ctx context.Context, operation, outcome string) {
+	m.vantageCalls.Add(ctx, 1, metric.WithAttributes(attribute.String("operation", operation), attribute.String("outcome", outcome)))
 }

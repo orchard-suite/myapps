@@ -17,14 +17,15 @@ https://github.com/orchard-suite/hedge/blob/main/docs/fixtures.md.
 - `cmd/myapps` is the server. One Go module, one static binary, templates
   and assets embedded.
 - `internal/server` answers on two ports, one per kind of caller:
-  - `Session` (8080): the pages (`/`, `/landscape`, `/analytics`,
+  - `Session` (8080): the pages (`/`, `/offerings`, `/landscape`, `/analytics`,
     `/admin`, `/admin/capabilities`, `/admin/lenses`), `/v1/apps`,
     `/v1/landscape`, `/open/{key}`, `/icons/{name}`, `/assets/`, the install files
     (`/apple-touch-icon.png`, `/icon-192.png`, `/icon-512.png`,
     `/manifest.webmanifest`, which answer without the gate), and the
     changes (`POST` under `/admin/` and `/analytics/assess`), and
     `POST /view-as` and `/view-as/exit`. With a request desk set, also
-    `GET /requests` and the send, `POST /requests`. `/suite` moves
+    `GET /requests` and the send, `POST /requests`. With a Vantage hub
+    set, `POST /offerings/{key}/ask`. `/suite` moves
     to `/landscape`, `/coverage` to `/analytics`. Trusts the front door's
     `X-Forwarded-Email` and `X-Forwarded-Groups` headers, so only the
     front door may reach it. Roles: everyone signed in, `Platform`
@@ -60,6 +61,10 @@ https://github.com/orchard-suite/hedge/blob/main/docs/fixtures.md.
     (`MappingSpecs`, `Mappings`, `myapps_mapping`), reading a record into
     My Apps' own names (`Normalize`, `AssignmentsOnApps`), and checking a
     mapping against the hub (`Check`, `CheckOnApps`).
+  - `offering.go`: service offerings and their departments, read through
+    the offerings and departments mappings (`Offerings`, `Departments`),
+    laid out by department (`ServiceCatalog`), who sees each (`Shown`),
+    which take an ask (`Askable`), and where an ask goes (`RouteOf`).
   - `repository.go`: where an application's code lives (`RepositoryPath`,
     `WithRepositories`): the repository of the first service it runs that
     was built here, as the forge names it.
@@ -80,6 +85,11 @@ https://github.com/orchard-suite/hedge/blob/main/docs/fixtures.md.
   file on every call, and a request as a person reads it (`Request.Status`,
   `Request.Heading`). `internal/server/requests.go` is the page: the form,
   the person's requests, and the send.
+- `internal/vantage` is the one place that files a request in Vantage
+  (`Client.File`): a `vantage.request.filed` event through the hub's event
+  door, signed in as My Apps' module app with a client assertion read
+  from a file on every sign-in. `internal/server/offerings.go` is the
+  Services page and the ask.
 - `internal/server/grid.go` is the admin grid's model: its columns and
   their choices (`gridColumns`) and one application's row (`rowOf`).
   `assets/grid.js` only draws it, and sends a changed cell back to
@@ -88,7 +98,7 @@ https://github.com/orchard-suite/hedge/blob/main/docs/fixtures.md.
 - `internal/server` also holds the portal's own metrics
   (`myapps.catalog.read`, `myapps.landscape.read`, `myapps.actions.read`,
   `myapps.icon.read`, `myapps.catalog.age`, `myapps.tile.open`,
-  `myapps.admin.change`, `myapps.graft.call`). Their
+  `myapps.admin.change`, `myapps.graft.call`, `myapps.vantage.call`). Their
   names are a contract with the deployment; a rename is a breaking change
   to the dashboards and alerts an estate builds on them.
 - The front-door gate, the Faro relay, the Orrery client, and the logs,
@@ -144,12 +154,24 @@ https://github.com/orchard-suite/hedge/blob/main/docs/fixtures.md.
   shown to them. A view as someone else asks the desk nothing. No log line
   or span carries a person's address or the token: the desk's client names
   its operation, never the address it called.
+- An ask about a service offering is filed for the person the front door
+  signed in, in the request kind and scope the offering's department
+  names, or the portal's own, with the offering's key and the way as the
+  labels `offering` and `way`. The path names the offering; the form's
+  title and words are all that is read. Only a planned or retired one, or
+  one taken do it yourself, takes none. Vantage's words go to the log,
+  never the page, except that it holds no such person. A view as someone
+  else asks nothing.
+- No service offering's blueprint is built in: departments and offerings
+  have no default mapping, and the Services page exists only once an
+  estate maps them.
 - An application is not a service. Services never appear on Home or the
   Landscape; they are what an application runs, and analytics counts them.
   The admin queue suggests only the open-source services the organization
   runs and the external APIs, never a service built here.
-- My Apps never asks Microsoft Graph and holds no Azure identity: a
-  pusher writes who holds what. My Apps writes only its own entities,
+- My Apps never asks Microsoft Graph and reads no directory: a pusher
+  writes who holds what. Its one identity at an issuer is the module
+  client it files asks in Vantage with. My Apps writes only its own entities,
   never a pusher's.
 - No estate's blueprint or field names are built in past the defaults in
   `catalog.DefaultMappings`. Everything My Apps reads that it does not own

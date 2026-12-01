@@ -208,6 +208,10 @@ type Directory struct {
 	Access       Access
 	// Teams are the hub's teams, for the owner of an application.
 	Teams []Category
+	// Offerings are the service offerings and Departments who owns them,
+	// read when the estate maps them.
+	Offerings   []Offering
+	Departments []Department
 	// Waiting is the number of it_approval records still pending.
 	Waiting int
 	// Mappings are where the hub holds what My Apps reads.

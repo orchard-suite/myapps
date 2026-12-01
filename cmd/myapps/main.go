@@ -21,6 +21,7 @@ import (
 	"github.com/orchard-suite/myapps/internal/catalog"
 	"github.com/orchard-suite/myapps/internal/graft"
 	"github.com/orchard-suite/myapps/internal/server"
+	"github.com/orchard-suite/myapps/internal/vantage"
 )
 
 // version is set at build time from VERSION.
@@ -90,6 +91,10 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	asks, err := newAsks(metrics, log)
+	if err != nil {
+		return err
+	}
 	srv, err := server.New(server.Config{
 		Org:              env("ORG_NAME", "My Apps"),
 		OrgIcon:          orgIcon,
@@ -98,7 +103,8 @@ func run(log *slog.Logger) error {
 		PublicURL:        os.Getenv("PUBLIC_URL"),
 		OrreryURL:        hubURL,
 		SignOutURL:       os.Getenv("SIGNOUT_URL"),
-	}, server.Parts{Tiles: cache, Coverage: coverage, Actions: actions, Icons: icons, Curator: curator, Desk: desk, Relay: relay, Metrics: metrics}, log)
+		Requests:         catalog.RequestRoute{Kind: strings.ToUpper(os.Getenv("VANTAGE_REQUEST_KIND")), Scope: os.Getenv("VANTAGE_REQUEST_SCOPE")},
+	}, server.Parts{Tiles: cache, Coverage: coverage, Actions: actions, Icons: icons, Curator: curator, Desk: desk, Asks: asks, Relay: relay, Metrics: metrics}, log)
 	if err != nil {
 		return err
 	}
@@ -126,7 +132,7 @@ func run(log *slog.Logger) error {
 			}
 		}()
 	}
-	log.Info("myapps started", "orrery", os.Getenv("ORRERY_URL"), "actions", actions != nil, "requests", desk != nil, "decisions", curator != nil && os.Getenv("PUBLIC_URL") != "", "catalog_ttl", ttl.String(), "browser_telemetry", faroURL != "", "faro_relay", faroURL != "" && faroKey != "")
+	log.Info("myapps started", "orrery", os.Getenv("ORRERY_URL"), "actions", actions != nil, "requests", desk != nil, "asks", asks != nil, "decisions", curator != nil && os.Getenv("PUBLIC_URL") != "", "catalog_ttl", ttl.String(), "browser_telemetry", faroURL != "", "faro_relay", faroURL != "" && faroKey != "")
 
 	select {
 	case <-ctx.Done():
@@ -232,4 +238,31 @@ func env(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+// newAsks files asks about service offerings in Vantage, signed in as My
+// Apps' module app. It is off unless VANTAGE_URL, the hub;
+// VANTAGE_TOKEN_URL, VANTAGE_CLIENT_ID, and VANTAGE_SCOPE, the issuer's
+// token endpoint, My Apps' client, and the hub's scope; VANTAGE_ASSERTION_FILE,
+// a file holding the client assertion; and PUBLIC_URL are all set.
+// VANTAGE_REQUEST_KIND and VANTAGE_REQUEST_SCOPE are where an ask goes when
+// its department names no kind or scope of its own.
+func newAsks(metrics *server.Metrics, log *slog.Logger) (*vantage.Client, error) {
+	var unset []string
+	for _, name := range []string{"VANTAGE_URL", "VANTAGE_TOKEN_URL", "VANTAGE_CLIENT_ID", "VANTAGE_SCOPE", "VANTAGE_ASSERTION_FILE", "PUBLIC_URL"} {
+		if os.Getenv(name) == "" {
+			unset = append(unset, name)
+		}
+	}
+	if len(unset) > 0 {
+		log.Info("asks about services off: " + strings.Join(unset, " and ") + " not set")
+		return nil, nil
+	}
+	return vantage.New(vantage.Config{
+		URL:           os.Getenv("VANTAGE_URL"),
+		TokenURL:      os.Getenv("VANTAGE_TOKEN_URL"),
+		ClientID:      os.Getenv("VANTAGE_CLIENT_ID"),
+		Scope:         os.Getenv("VANTAGE_SCOPE"),
+		AssertionFile: os.Getenv("VANTAGE_ASSERTION_FILE"),
+	}, metrics.VantageCall)
 }
