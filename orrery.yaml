@@ -18,3 +18,120 @@ consumes:
 - github/orchard-suite/orrery/actions
 - github/orchard-suite/orrery/catalog
 - github/orchard-suite/graft/cmd/graft/requests
+# What My Apps lets people and agents do: product areas, and in each the
+# features, every one a named group of surfaces (Orchard decision 1011).
+# Pages are the session port's page routes, api its other routes, and
+# events the names the page script sends. The health check, the telemetry
+# relay, the assets, the icons, and the install files are plumbing.
+areas:
+- id: home
+  title: Home
+- id: services
+  title: Services
+- id: landscape
+  title: Landscape
+- id: analytics
+  title: Analytics
+- id: admin
+  title: Admin
+features:
+- id: launcher
+  title: App launcher
+  area: home
+  status: released
+  surfaces:
+    pages: [/]
+    api: ["GET /v1/apps", "GET /open/{key}"]
+    events: [tile.open, apps.search]
+- id: dock
+  title: Favorites, recents, and hidden apps
+  area: home
+  status: released
+  surfaces:
+    events: [apps.favorite, apps.recent.remove, apps.hide, apps.restore]
+- id: actions
+  title: Self-service actions
+  area: home
+  status: released
+  surfaces:
+    events: [action.open]
+- id: palette
+  title: Command palette
+  area: home
+  status: released
+  surfaces:
+    events: [palette.open]
+- id: offerings
+  title: Service offerings
+  area: services
+  status: released
+  surfaces:
+    pages: [/offerings]
+    api: ["POST /offerings/{key}/ask"]
+- id: requests
+  title: Requests
+  area: services
+  status: released
+  surfaces:
+    pages: [/requests]
+    api: ["POST /requests"]
+- id: landscape
+  title: Landscape
+  area: landscape
+  status: released
+  surfaces:
+    pages: [/landscape, /suite]
+    api: ["GET /v1/landscape"]
+    events: [landscape.filter, landscape.open]
+- id: coverage
+  title: Coverage by lens
+  area: analytics
+  status: released
+  surfaces:
+    pages: [/analytics, /coverage]
+- id: assessments
+  title: Assessments
+  area: analytics
+  status: released
+  surfaces:
+    api: ["POST /analytics/assess"]
+- id: applications
+  title: Applications
+  area: admin
+  status: released
+  surfaces:
+    pages: [/admin]
+    api: ["POST /admin/applications", "POST /admin/applications/{key}", "POST /admin/applications/{key}/delete"]
+- id: suggestions
+  title: Suggestions
+  area: admin
+  status: released
+  surfaces:
+    api: ["POST /admin/suggestions/*"]
+- id: capabilities
+  title: Business capabilities
+  area: admin
+  status: released
+  surfaces:
+    pages: [/admin/capabilities]
+    api: ["POST /admin/capabilities", "POST /admin/capabilities/{key}", "POST /admin/capabilities/{key}/delete"]
+- id: sources
+  title: Sources
+  area: admin
+  status: released
+  surfaces:
+    pages: [/admin/sources]
+    api: ["POST /admin/sources/{kind}"]
+- id: lenses
+  title: Lenses
+  area: admin
+  status: released
+  surfaces:
+    pages: [/admin/lenses]
+    api: ["POST /admin/lenses", "POST /admin/lenses/{blueprint}", "POST /admin/lenses/{blueprint}/delete"]
+- id: view-as
+  title: View as another person
+  area: admin
+  status: released
+  surfaces:
+    api: ["POST /view-as", "POST /view-as/exit"]
