@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0](https://github.com/orchard-suite/myapps/compare/v1.1.0...v1.2.0) (2026-12-02)
+
+### Features
+
+* **myapps:** declare product areas and features ([f97b4f9](https://github.com/orchard-suite/myapps/commit/f97b4f9a378b91805e8b8c645b783c61ad447750))
+
 ## [1.1.0](https://github.com/orchard-suite/myapps/compare/v1.0.1...v1.1.0) (2026-12-01)
 
 ### Features
