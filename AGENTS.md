@@ -230,6 +230,10 @@ verifies. CI runs the same check on every push and pull request (`test.yml`); th
 calls it first, then versions every `feat` and `fix`, tags it, and builds
 and signs `ghcr.io/orchard-suite/myapps:<version>` for `linux/amd64`.
 
+Last, the release moves the branch `released` to its commit, fast-forward
+only, once everything it publishes is signed (`released.yml`). An estate
+deploys the version `VERSION` names at that branch.
+
 ## Checks
 
 ```bash
