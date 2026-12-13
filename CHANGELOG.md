@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0](https://github.com/orchard-suite/myapps/compare/v1.2.0...v1.3.0) (2026-12-13)
+
+### Features
+
+* **myapps:** move the released branch per release ([4069141](https://github.com/orchard-suite/myapps/commit/40691414339a4aa8b2141e651e6cf433eb822d5d))
+
 ## [1.2.0](https://github.com/orchard-suite/myapps/compare/v1.1.0...v1.2.0) (2026-12-02)
 
 ### Features
