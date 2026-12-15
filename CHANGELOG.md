@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.1](https://github.com/orchard-suite/myapps/compare/v2.0.0...v2.0.1) (2026-12-15)
+
+### Bug Fixes
+
+* **myapps:** read the day the hub lists ([7090aea](https://github.com/orchard-suite/myapps/commit/7090aea9cdcd9e010b2a362f3ec93334b87f02b1))
+
 ## [2.0.0](https://github.com/orchard-suite/myapps/compare/v1.3.0...v2.0.0) (2026-12-15)
 
 ### ⚠ BREAKING CHANGES
