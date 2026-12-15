@@ -17,8 +17,10 @@ type Request struct {
 	// State is the request's state on the hub's request lifecycle.
 	State string `json:"state"`
 	// Workspace is the slug of the space that holds it, for its link.
-	Workspace string    `json:"workspace"`
-	Updated   time.Time `json:"updated"`
+	Workspace string `json:"workspace"`
+	// Updated is the day it last changed, as YYYY-MM-DD in the hub's time
+	// zone.
+	Updated string `json:"updated"`
 	// Link is its page on the hub, which its asker may open.
 	Link string `json:"-"`
 }
@@ -81,8 +83,18 @@ func (c *Client) Mine(ctx context.Context, asker, kind string) ([]Request, error
 	for i := range out.Rows {
 		out.Rows[i].Link = c.cfg.URL + "/w/" + url.PathEscape(out.Rows[i].Workspace) + "/work/" + url.PathEscape(out.Rows[i].Key)
 	}
-	slices.SortStableFunc(out.Rows, func(a, b Request) int { return b.Updated.Compare(a.Updated) })
+	slices.SortStableFunc(out.Rows, func(a, b Request) int { return strings.Compare(b.Updated, a.Updated) })
 	return out.Rows, nil
+}
+
+// Day is the day it last changed, as a person reads it, or nothing when
+// the hub sent no day.
+func (r Request) Day() string {
+	d, err := time.Parse(time.DateOnly, r.Updated)
+	if err != nil {
+		return ""
+	}
+	return d.Format("2 Jan 2006")
 }
 
 // Heading is the request's title, never empty.

@@ -50,6 +50,8 @@ func (f *fakeHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		w.WriteHeader(http.StatusCreated)
 		_, _ = w.Write([]byte(`{"status":"done","line":"filed","key":"REQ-7"}`))
+	case "/api/v1/items":
+		_, _ = w.Write([]byte(`{"rows":[{"key":"REQ-1","title":"Older","state":"declined","workspace":"shop","updated":"2026-12-14"},{"key":"REQ-2","title":"Newer","state":"triaging","workspace":"shop","updated":"2026-12-15"}]}`))
 	default:
 		http.NotFound(w, r)
 	}
@@ -100,6 +102,17 @@ func TestAnAskIsFiledForThePersonWithItsLabels(t *testing.T) {
 	}
 	if strings.Join(*calls, ",") != "token:ok,file:ok" {
 		t.Fatalf("the calls counted were %v", *calls)
+	}
+}
+
+func TestMyRequestsReadTheDayTheHubSends(t *testing.T) {
+	c, _, _ := client(t)
+	mine, err := c.Mine(context.Background(), "user@example.com", "PREQ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(mine) != 2 || mine[0].Key != "REQ-2" || mine[0].Day() != "15 Dec 2026" || mine[1].Key != "REQ-1" {
+		t.Fatalf("listed %+v", mine)
 	}
 }
 
