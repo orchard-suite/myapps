@@ -34,7 +34,7 @@
   {{range .Mine}}
     <li class="req" data-request="{{.Key}}">
       <h3>{{.Heading}}</h3>
-      <p class="reqmeta"><span class="rstate {{.Status.Tone}}">{{.Status.Words}}</span>{{if not .Updated.IsZero}}<time datetime="{{.Updated.Format "2006-01-02T15:04:05Z07:00"}}">{{.Updated.Format "2 Jan 2006"}}</time>{{end}}</p>
+      <p class="reqmeta"><span class="rstate {{.Status.Tone}}">{{.Status.Words}}</span>{{if .Day}}<time datetime="{{.Updated}}">{{.Day}}</time>{{end}}</p>
       <p class="rticket"><a href="{{.Link}}" target="_blank" rel="noopener">Open {{.Key}} in Vantage</a></p>
     </li>
   {{end}}
