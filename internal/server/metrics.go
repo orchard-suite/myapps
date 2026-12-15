@@ -18,7 +18,6 @@ type Metrics struct {
 	tileOpens      metric.Int64Counter
 	iconReads      metric.Int64Counter
 	changes        metric.Int64Counter
-	deskCalls      metric.Int64Counter
 	vantageCalls   metric.Int64Counter
 }
 
@@ -50,10 +49,6 @@ func NewMetrics(catalogAge func() time.Duration) (*Metrics, error) {
 	if err != nil {
 		return nil, err
 	}
-	deskCalls, err := m.Int64Counter(Service+".graft.call", metric.WithDescription("Calls to the Graft request desk, by operation (send or list) and outcome: ok, refused (the desk said no to the person), or failed."))
-	if err != nil {
-		return nil, err
-	}
 	vantageCalls, err := m.Int64Counter(Service+".vantage.call", metric.WithDescription("Calls made to file an ask about a service offering, by operation (token, to the issuer, or file, to Vantage) and outcome: ok, refused (Vantage holds no such person), or failed."))
 	if err != nil {
 		return nil, err
@@ -69,7 +64,7 @@ func NewMetrics(catalogAge func() time.Duration) (*Metrics, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Metrics{catalogReads: catalogReads, actionReads: actionReads, landscapeReads: landscapeReads, tileOpens: tileOpens, iconReads: iconReads, changes: changes, deskCalls: deskCalls, vantageCalls: vantageCalls}, nil
+	return &Metrics{catalogReads: catalogReads, actionReads: actionReads, landscapeReads: landscapeReads, tileOpens: tileOpens, iconReads: iconReads, changes: changes, vantageCalls: vantageCalls}, nil
 }
 
 // CatalogRead counts one read of the catalog: ok or failed.
@@ -103,14 +98,8 @@ func (m *Metrics) Change(ctx context.Context, kind, outcome string) {
 	m.changes.Add(ctx, 1, metric.WithAttributes(attribute.String("kind", kind), attribute.String("outcome", outcome)))
 }
 
-// GraftCall counts one call to the request desk, by operation (send or
-// list) and outcome: ok, refused, or failed.
-func (m *Metrics) GraftCall(ctx context.Context, operation, outcome string) {
-	m.deskCalls.Add(ctx, 1, metric.WithAttributes(attribute.String("operation", operation), attribute.String("outcome", outcome)))
-}
-
-// VantageCall counts one call made to file an ask, by operation (token or
-// file) and outcome: ok, refused, or failed.
+// VantageCall counts one call to the Vantage hub, by operation (token,
+// file, or list) and outcome: ok, refused, or failed.
 func (m *Metrics) VantageCall(ctx context.Context, operation, outcome string) {
 	m.vantageCalls.Add(ctx, 1, metric.WithAttributes(attribute.String("operation", operation), attribute.String("outcome", outcome)))
 }

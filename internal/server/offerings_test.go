@@ -1,6 +1,7 @@
 package server
 
 import (
+	"cmp"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -14,16 +15,25 @@ import (
 	"github.com/orchard-suite/myapps/internal/vantage"
 )
 
-// fakeVantage is an issuer and a hub's event door: it keeps each event's
-// data and answers what the test sets.
+// fakeVantage is an issuer, a hub's event door, and its list of items: it
+// keeps each event's data and each list's query, and answers what the
+// test sets.
 type fakeVantage struct {
 	filed  []map[string]any
 	status int
+	// listed is each query a list asked, and rows what it answers.
+	listed []string
+	rows   string
 }
 
 func (f *fakeVantage) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path == "/token" {
 		_, _ = w.Write([]byte(`{"access_token":"t","expires_in":3600}`))
+		return
+	}
+	if r.Method == http.MethodGet && r.URL.Path == "/api/v1/items" {
+		f.listed = append(f.listed, r.URL.Query().Get("query"))
+		_, _ = w.Write([]byte(`{"rows":` + cmp.Or(f.rows, "[]") + `}`))
 		return
 	}
 	var event struct {

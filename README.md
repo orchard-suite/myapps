@@ -207,48 +207,46 @@ is unknown, the view says so, and the categories stay current.
 
 ## Requests
 
-With a [Graft](https://github.com/orchard-suite/graft) request desk set
-(`GRAFT_URL`, `GRAFT_TOKEN_FILE`, and `PUBLIC_URL`), the account menu
+With a Vantage hub set (the `VANTAGE_` settings under Services, and
+`PUBLIC_URL`) and a request kind and scope for the portal
+(`VANTAGE_REQUEST_KIND` and `VANTAGE_REQUEST_SCOPE`), the account menu
 carries **Report a problem** and **My requests**, both at `/requests`.
-Without all three the feature is off: no menu entry, no route, and one log
-line at start that names what is not set.
+Without them the feature is off: no menu entry and no route.
 
 - **Report a problem or ask for a change.** Pick one of your apps, write
   what happened or what you want (10 to 16,000 characters), and send. My
-  Apps' server hands it to Graft's token port (`POST /v1/requests`) with
-  its own intake token, read from `GRAFT_TOKEN_FILE` on every call, so a
-  rotated token works without a restart.
-- **My requests.** What you sent through My Apps, newest first, as Graft
-  answers it (`GET /v1/requests?person=`): each with its title, where it
-  stands in plain words, Graft's answer, and a link to its ticket when it
-  has one. Nothing is kept in My Apps.
+  Apps files it as a request in that kind, for you, through the hub's
+  event door, as it files an ask about a service. Its title is the app's
+  name and the first line of your words; its body is your words, then the
+  app, its address, its repository when the catalog knows one, and the
+  browser's name (its user agent). The people and agents of the space
+  that holds the kind shape it and decide it, and the hub tells you when
+  it is decided and again when the work it became is done.
+- **My requests.** What you filed in that kind, newest first, as the hub
+  lists it to My Apps' module app: each with its title, where it stands
+  in plain words, and a link to it in Vantage. Nothing is kept in My Apps.
 
 The browser never says who the person is. The person is the one the front
 door signed in, from the identity header. The form carries two things: the
-app picked and the words. My Apps sends Graft the person's sign-in
-address, their words, the app's repository, the app's address, and the
-browser's name (its user agent). Nothing else in the form is read.
+app picked and the words. Nothing else in the form is read.
 
-**Which repository a request goes to.** An application names no repository
+**Which repository a report names.** An application names no repository
 of its own. Its `services` relation names the services it runs; the first
 of them that the organization built (`origin` of `built`) and that has a
 `repository_url` decides, read through the services mapping. The path of
 that address, as the forge names it (`acme/portal` from
-`https://git.example.com/acme/portal`), is sent as `repository`. An
-application with no such service is not offered in the form. A service
+`https://git.example.com/acme/portal`), goes in the body. A service
 someone else built never decides: its repository is theirs.
 
 A send is a `POST` taken only from a page whose origin is `PUBLIC_URL`.
-When Graft refuses a request in words meant for the person (the text is
-too short or too long, they hold no lane on that repository, they sent too
-many this hour), the form shows those words and keeps what they wrote. Any
-other failure says only that the desk could not be reached. While an admin
-views the portal as someone else, the page asks Graft nothing and shows
-no requests.
+When the hub holds no person by the sender's address, the form says to
+sign in to Vantage once and keeps what they wrote. Any other failure says
+only that nothing was filed. While an admin views the portal as someone
+else, the page asks the hub nothing and shows no requests.
 
-No log line and no trace span carries a person's address or the token.
-`myapps.graft.call` counts the calls by operation (`send`, `list`) and
-outcome (`ok`, `refused`, `failed`).
+No log line and no trace span carries a person's address or a token.
+`myapps.vantage.call` counts the calls by operation (`token`, `file`,
+`list`) and outcome (`ok`, `refused`, `failed`).
 
 ## Services
 
@@ -446,15 +444,13 @@ curl -H 'X-Forwarded-Email: user@example.com' -H 'X-Forwarded-Groups: Staff' loc
 | `ORRERY_PUSH_TOKEN` | a source token whose source is registered for `it_application`, `business_capability`, `myapps_lens`, `myapps_assessment`, `myapps_mapping`, `myapps_ignored`, and `it_approval` (and may delete `myapps_lens`, `myapps_assessment`, `myapps_ignored`, `business_capability`, and `it_application`), with no cadence: it writes only at start and when an admin decides. Set with `ORRERY_URL`, My Apps offers `catalog.CurationBlueprints` at start and saves what admins decide. `ORRERY_TOKEN` still does every read | unset: the admin pages only read |
 | `PUBLIC_URL` | the portal's own origin, such as `https://myapps.example.com`. A change on the admin pages, and a request sent to the desk, is taken only from a page with this origin | unset: the admin pages only read, and no requests |
 | `ORRERY_PUBLIC_URL` | where people open Orrery, such as `https://orrery.example.com`. Set, the page lists the self-service actions the person may run, each a link into Orrery's form for it; Request access links to Orrery's form; the approvals count links to Orrery's list; and each card links to its page there | unset: no actions, requests, approvals, or Orrery links |
-| `GRAFT_URL` | the Graft request desk's token port, such as `http://graft.example.com:8081`. Set with `GRAFT_TOKEN_FILE` and `PUBLIC_URL`, people report problems and see their requests at `/requests` | unset: no requests |
-| `GRAFT_TOKEN_FILE` | the path of a file that holds My Apps' intake token for Graft, and nothing else. It is read on every call. The token itself is never an environment variable | unset: no requests |
 | `VANTAGE_URL` | the Vantage hub asks about service offerings are filed in, such as `https://vantage.example.com`. Set with the four below and `PUBLIC_URL`, the Services page offers Ask | unset: no asks |
 | `VANTAGE_TOKEN_URL` | the issuer's token endpoint My Apps signs in to Vantage at | unset: no asks |
 | `VANTAGE_CLIENT_ID` | My Apps' module client at the issuer, registered on the hub for its request kinds | unset: no asks |
 | `VANTAGE_SCOPE` | the hub's scope at the issuer, such as `api://<hub client id>/.default` | unset: no asks |
 | `VANTAGE_ASSERTION_FILE` | the path of a file holding the client assertion, such as a workload's federated token; read on every sign-in | unset: no asks |
-| `VANTAGE_REQUEST_KIND` | the request kind prefix an ask goes to when its department names none | unset: only departments that name one take asks |
-| `VANTAGE_REQUEST_SCOPE` | the Vantage scope an ask is filed under when its department names none | unset: only departments that name one take asks |
+| `VANTAGE_REQUEST_KIND` | the request kind prefix a report about an app goes to, and an ask when its department names none | unset: no requests, and only departments that name one take asks |
+| `VANTAGE_REQUEST_SCOPE` | the Vantage scope a report is filed under, and an ask when its department names none | unset: no requests, and only departments that name one take asks |
 | `SIGNOUT_URL` | where the front door signs a person out of this app, such as `/oauth2/sign_out`; set, the header carries Sign out | unset: no sign-out link |
 | `ORG_NAME` | the name over the tiles | `My Apps` |
 | `ORG_ICON` | the organization's logo, an icon name in Orrery, drawn in place of My Apps' mark once read | unset: My Apps' mark |
@@ -474,9 +470,9 @@ every Orrery call. Metrics: `http.server.request.duration`,
 `myapps.build_info`, `myapps.catalog.read` by outcome,
 `myapps.landscape.read` by outcome, `myapps.icon.read` by outcome,
 `myapps.catalog.age`, `myapps.tile.open` by top business capability,
-`myapps.admin.change` by kind and outcome, `myapps.graft.call` by
-operation and outcome, `myapps.vantage.call` by operation and outcome, a
-client span for every call to Graft or Vantage named for its operation,
+`myapps.admin.change` by kind and outcome, `myapps.vantage.call` by
+operation and outcome, a client span for every call to Vantage named for
+its operation,
 never its address,
 `myapps.browser.batches` by outcome, `process.cpu.time`, and
 `process.memory.usage`. The page runs the Grafana Faro SDK as `myapps-web`,

@@ -2,34 +2,45 @@ package server
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/orchard-suite/platformkit/door"
 
 	"github.com/orchard-suite/myapps/internal/catalog"
-	"github.com/orchard-suite/myapps/internal/graft"
+	"github.com/orchard-suite/myapps/internal/vantage"
 )
 
 // A signed-in person reports a problem with an application, or asks for a
-// change to it, and sees what became of everything they sent. The request
-// desk, Graft, does the work; this page only hands it the person's words
-// and reads their requests back. The person is always the one the front
-// door signed in: nothing the browser sends names them.
+// change to it, and sees what became of everything they sent. Each report
+// is a request in Vantage, filed for them in the portal's request kind and
+// scope; the people and agents there shape it, decide it, and tell them.
+// This page only hands the hub the person's words and reads their requests
+// back. The person is always the one the front door signed in: nothing the
+// browser sends names them.
 
 const requestsPath = "/requests"
 
-// maxRequestForm bounds the form a send carries: the desk's longest text,
+// maxRequestForm bounds the form a send carries: the longest words,
 // form-encoded, with room to spare.
 const maxRequestForm = 128 << 10
+
+// The bounds of a report's words.
+const (
+	minRequestText = 10
+	maxRequestText = 16000
+)
 
 // maxUserAgent is how much of a browser's name is passed on.
 const maxUserAgent = 300
 
-// requestsOn says whether the request desk is wired: a desk to call, and
-// the portal's own origin to tell its pages from another site's.
-func (s *Server) requestsOn() bool { return s.desk != nil && s.cfg.PublicURL != "" }
+// requestsOn says whether reports can be filed: a hub, the portal's own
+// request kind and scope, and the portal's own origin to tell its pages
+// from another site's.
+func (s *Server) requestsOn() bool { return s.asksOn() && s.cfg.Requests.Complete() }
 
 // requestForm is the form as it is drawn again after a send that did not
 // go: what was picked, what was written, and why it did not go.
@@ -37,19 +48,10 @@ type requestForm struct {
 	App, Text, Error string
 }
 
-// requestView is one request as the list draws it.
-type requestView struct {
-	graft.Request
-	// About is the application it was sent about, by name when it is one
-	// of the person's, else its repository.
-	About string
-}
-
-// reportable are the person's tiles whose repository the catalog knows:
-// the applications the desk can be told about.
+// reportable are the person's tiles: the applications they may report on.
 func (s *Server) reportable(r *http.Request) []catalog.App {
 	_, apps := s.visible(r)
-	return slices.DeleteFunc(slices.Clone(apps), func(a catalog.App) bool { return a.Repository == "" })
+	return apps
 }
 
 func (s *Server) pageRequests(w http.ResponseWriter, r *http.Request) {
@@ -57,7 +59,7 @@ func (s *Server) pageRequests(w http.ResponseWriter, r *http.Request) {
 }
 
 // drawRequests draws the form and the person's requests. A view as someone
-// else draws neither: the desk is only ever asked about the person the
+// else draws neither: the hub is only ever asked about the person the
 // front door signed in.
 func (s *Server) drawRequests(w http.ResponseWriter, r *http.Request, status int, form requestForm) {
 	data := map[string]any{"Form": form, "Sent": r.Method == http.MethodGet && r.URL.Query().Get("sent") != ""}
@@ -66,35 +68,20 @@ func (s *Server) drawRequests(w http.ResponseWriter, r *http.Request, status int
 		s.render(w, r, status, "requests", data)
 		return
 	}
-	apps := s.reportable(r)
-	names := make(map[string]string, len(apps))
-	for _, a := range apps {
-		if _, taken := names[a.Repository]; !taken {
-			names[a.Repository] = a.Title
-		}
-	}
-	list, err := s.desk.List(r.Context(), door.From(r.Context()).Email)
+	mine, err := s.asks.Mine(r.Context(), door.From(r.Context()).Email, s.cfg.Requests.Kind)
 	if err != nil {
 		s.log.WarnContext(r.Context(), "requests read failed", "error", err)
 		data["ListFailed"] = true
 	}
-	views := make([]requestView, 0, len(list))
-	for _, q := range list {
-		about := q.Repo
-		if name, ok := names[q.Repo]; ok {
-			about = name
-		}
-		views = append(views, requestView{Request: q, About: about})
-	}
-	data["Apps"] = apps
-	data["Mine"] = views
+	data["Apps"] = s.reportable(r)
+	data["Mine"] = mine
 	s.render(w, r, status, "requests", data)
 }
 
-// sendRequest hands the desk the person's words about one of their
-// applications. The form names the application and carries the words, and
-// nothing else in it is read. What the desk refuses in words for the
-// person is drawn over the form, with what they wrote kept.
+// sendRequest files the person's words about one of their applications.
+// The form names the application and carries the words, and nothing else
+// in it is read. The title is the start of their words; the body carries
+// the words, then which app it is about and the browser it came from.
 func (s *Server) sendRequest(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestForm)
 	if err := r.ParseForm(); err != nil {
@@ -104,9 +91,16 @@ func (s *Server) sendRequest(w http.ResponseWriter, r *http.Request) {
 	form := requestForm{App: r.PostForm.Get("app"), Text: strings.TrimSpace(r.PostForm.Get("text"))}
 	apps := s.reportable(r)
 	i := slices.IndexFunc(apps, func(a catalog.App) bool { return a.Key == form.App })
-	if i < 0 {
+	switch {
+	case i < 0:
 		s.log.WarnContext(r.Context(), "request refused: not an app this person may report on")
 		form.Error = "Pick one of your apps."
+	case utf8.RuneCountInString(form.Text) < minRequestText:
+		form.Error = "Say a little more: what you did, what you saw, and what you expected."
+	case utf8.RuneCountInString(form.Text) > maxRequestText:
+		form.Error = "Say it in under 16,000 characters."
+	}
+	if form.Error != "" {
 		s.drawRequests(w, r, http.StatusBadRequest, form)
 		return
 	}
@@ -115,25 +109,57 @@ func (s *Server) sendRequest(w http.ResponseWriter, r *http.Request) {
 	if len(agent) > maxUserAgent {
 		agent = agent[:maxUserAgent]
 	}
-	made, err := s.desk.Send(r.Context(), graft.Report{
-		Person:     door.From(r.Context()).Email,
-		Text:       form.Text,
-		Repository: app.Repository,
-		URL:        app.URL,
-		UserAgent:  agent,
+	filed, err := s.asks.File(r.Context(), vantage.Ask{
+		Asker: door.From(r.Context()).Email,
+		Title: requestTitle(app, form.Text),
+		Body:  requestBody(app, form.Text, agent),
+		Kind:  s.cfg.Requests.Kind,
+		Scope: s.cfg.Requests.Scope,
 	})
-	if refusal, ok := errors.AsType[*graft.Refusal](err); ok {
-		s.log.InfoContext(r.Context(), "request refused by the desk", "app", app.Key, "status", refusal.Status)
-		form.Error = refusal.Words
-		s.drawRequests(w, r, refusal.Status, form)
+	if errors.Is(err, vantage.ErrUnknownAsker) {
+		s.log.InfoContext(r.Context(), "request refused: the hub holds no such person", "app", app.Key)
+		form.Error = "Vantage does not know you yet. Sign in to Vantage once, then send this again."
+		s.drawRequests(w, r, http.StatusUnprocessableEntity, form)
 		return
 	}
 	if err != nil {
 		s.log.ErrorContext(r.Context(), "request send failed", "app", app.Key, "error", err)
-		form.Error = "The request desk could not be reached, so nothing was sent. Your words are still here. Try again in a minute."
+		form.Error = "Your request could not be filed, so nothing was sent. Your words are still here. Try again in a minute."
 		s.drawRequests(w, r, http.StatusBadGateway, form)
 		return
 	}
-	s.log.InfoContext(r.Context(), "request sent", "app", app.Key, "request", made.ID)
+	s.log.InfoContext(r.Context(), "request sent", "app", app.Key, "item", filed)
 	http.Redirect(w, r, requestsPath+"?sent=1#mine", http.StatusSeeOther)
+}
+
+// titleRunes is how much of a person's words stand in for a title.
+const titleRunes = 80
+
+// requestTitle is the app's name and the first line of the words.
+func requestTitle(app catalog.App, text string) string {
+	line, _, _ := strings.Cut(text, "\n")
+	line = strings.TrimSpace(line)
+	if runes := []rune(line); len(runes) > titleRunes {
+		line = strings.TrimSpace(string(runes[:titleRunes])) + "..."
+	}
+	return app.Title + ": " + line
+}
+
+// requestBody is the person's words, then what it is about.
+func requestBody(app catalog.App, text, agent string) string {
+	var b strings.Builder
+	b.WriteString(text)
+	b.WriteString("\n\n---\n\n")
+	fmt.Fprintf(&b, "- App: %s", app.Title)
+	if app.URL != "" {
+		fmt.Fprintf(&b, " (%s)", app.URL)
+	}
+	if app.Repository != "" {
+		fmt.Fprintf(&b, "\n- Repository: %s", app.Repository)
+	}
+	if agent != "" {
+		fmt.Fprintf(&b, "\n- Browser: %s", agent)
+	}
+	b.WriteString("\n- Sent from My Apps.\n")
+	return b.String()
 }

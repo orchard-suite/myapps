@@ -5,8 +5,8 @@
 {{if .Viewing}}
 <p class="empty">Requests belong to the person who sent them. They are not shown while you view as someone else.</p>
 {{else}}
-<p class="sub">Tell us what went wrong in an app, or what you want changed. You get one answer back, here.</p>
-{{if .Sent}}<div class="banner ok" role="status"><strong>Sent.</strong> It is in your list below. Come back here for the answer.</div>{{end}}
+<p class="sub">Tell us what went wrong in an app, or what you want changed. You hear when it is decided, and again when it is done.</p>
+{{if .Sent}}<div class="banner ok" role="status"><strong>Sent.</strong> It is in your list below. You will be told when it is decided.</div>{{end}}
 <section class="card reqform" aria-labelledby="req-new">
   <h2 id="req-new">Report a problem or ask for a change</h2>
   {{if .Apps}}
@@ -28,15 +28,14 @@
 </section>
 <section class="reqmine" id="mine" aria-labelledby="req-mine">
   <h2 id="req-mine">My requests{{if .Mine}}<span class="dim">{{len .Mine}}</span>{{end}}</h2>
-  {{if .ListFailed}}<div class="banner" role="status"><strong>Your requests could not be read.</strong> The request desk did not answer. Try again in a minute.</div>
+  {{if .ListFailed}}<div class="banner" role="status"><strong>Your requests could not be read.</strong> Vantage did not answer. Try again in a minute.</div>
   {{else if not .Mine}}<p class="reqnone">You have sent nothing yet.</p>{{end}}
   <ol class="reqlist">
   {{range .Mine}}
-    <li class="req" data-request="{{.ID}}">
+    <li class="req" data-request="{{.Key}}">
       <h3>{{.Heading}}</h3>
-      <p class="reqmeta"><span class="rstate {{.Status.Tone}}">{{.Status.Words}}</span>{{with .About}}<span>{{.}}</span>{{end}}{{if not .CreatedAt.IsZero}}<time datetime="{{.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.CreatedAt.Format "2 Jan 2006"}}</time>{{end}}</p>
-      {{with .Answer}}<p class="ranswer">{{.}}</p>{{end}}
-      {{with .Ticket}}{{if .URL}}<p class="rticket"><a href="{{.URL}}" target="_blank" rel="noopener">See the ticket{{if .Number}} (number {{.Number}}){{end}}</a></p>{{end}}{{end}}
+      <p class="reqmeta"><span class="rstate {{.Status.Tone}}">{{.Status.Words}}</span>{{if not .Updated.IsZero}}<time datetime="{{.Updated.Format "2006-01-02T15:04:05Z07:00"}}">{{.Updated.Format "2 Jan 2006"}}</time>{{end}}</p>
+      <p class="rticket"><a href="{{.Link}}" target="_blank" rel="noopener">Open {{.Key}} in Vantage</a></p>
     </li>
   {{end}}
   </ol>

@@ -1,5 +1,6 @@
-// Package vantage files a signed-in person's ask about a service offering
-// as a request in a Vantage hub. My Apps signs in to the hub as a module
+// Package vantage files a signed-in person's ask about a service offering,
+// or their report about an app, as a request in a Vantage hub, and lists
+// the requests they filed. My Apps signs in to the hub as a module
 // app, with an app-only token its issuer grants for a client assertion
 // read from a file, and files the request through the hub's event door
 // for the person the front door signed in. A browser never names them.
@@ -56,7 +57,8 @@ type Ask struct {
 	// Kind and Scope are where the request is filed.
 	Kind, Scope string
 	// Offering is the offering's key, and Way how the person asks: ask_us
-	// or talk_to_us. Both ride as the request's labels.
+	// or talk_to_us. Both ride as the request's labels, when set; a report
+	// about an app has neither.
 	Offering, Way string
 }
 
@@ -112,11 +114,13 @@ func (c *Client) File(ctx context.Context, a Ask) (string, error) {
 		return "", err
 	}
 	data := map[string]any{
-		"title":  a.Title,
-		"scope":  a.Scope,
-		"asker":  a.Asker,
-		"kind":   a.Kind,
-		"labels": map[string]string{"offering": a.Offering, "way": a.Way},
+		"title": a.Title,
+		"scope": a.Scope,
+		"asker": a.Asker,
+		"kind":  a.Kind,
+	}
+	if a.Offering != "" || a.Way != "" {
+		data["labels"] = map[string]string{"offering": a.Offering, "way": a.Way}
 	}
 	if a.Body != "" {
 		data["body"] = a.Body
@@ -133,7 +137,7 @@ func (c *Client) File(ctx context.Context, a Ask) (string, error) {
 	var out struct {
 		Key string `json:"key"`
 	}
-	if err := c.post(ctx, "file", c.cfg.URL+"/api/v1/events", token, event, &out); err != nil {
+	if err := c.call(ctx, "file", http.MethodPost, c.cfg.URL+"/api/v1/events", token, event, &out); err != nil {
 		return "", err
 	}
 	return out.Key, nil
@@ -197,12 +201,12 @@ func (c *Client) signIn(ctx context.Context) (token string, err error) {
 	return c.token, nil
 }
 
-// post makes one call as its own client span. The span and every error
-// name the operation and never the person.
-func (c *Client) post(ctx context.Context, operation, target, token string, body, out any) (err error) {
+// call makes one call as its own client span; a body is sent as an event.
+// The span and every error name the operation and never the person.
+func (c *Client) call(ctx context.Context, operation, method, target, token string, body, out any) (err error) {
 	ctx, cancel := context.WithTimeout(ctx, callTimeout)
 	defer cancel()
-	ctx, span := c.tracer.Start(ctx, "vantage "+operation, trace.WithSpanKind(trace.SpanKindClient), trace.WithAttributes(attribute.String("http.request.method", http.MethodPost)))
+	ctx, span := c.tracer.Start(ctx, "vantage "+operation, trace.WithSpanKind(trace.SpanKindClient), trace.WithAttributes(attribute.String("http.request.method", method)))
 	outcome := OutcomeFailed
 	defer func() {
 		if err != nil {
@@ -212,17 +216,23 @@ func (c *Client) post(ctx context.Context, operation, target, token string, body
 		span.End()
 		c.onCall(ctx, operation, outcome)
 	}()
-	enc, err := json.Marshal(body)
-	if err != nil {
-		return fmt.Errorf("vantage %s: %w", operation, err)
+	var payload io.Reader
+	if body != nil {
+		enc, err := json.Marshal(body)
+		if err != nil {
+			return fmt.Errorf("vantage %s: %w", operation, err)
+		}
+		payload = bytes.NewReader(enc)
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, target, bytes.NewReader(enc))
+	req, err := http.NewRequestWithContext(ctx, method, target, payload)
 	if err != nil {
 		return fmt.Errorf("vantage %s: the request could not be made", operation)
 	}
 	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("Content-Type", "application/cloudevents+json")
+	if body != nil {
+		req.Header.Set("Content-Type", "application/cloudevents+json")
+	}
 	otel.GetTextMapPropagator().Inject(ctx, propagation.HeaderCarrier(req.Header))
 	res, err := c.http.Do(req)
 	if err != nil {
