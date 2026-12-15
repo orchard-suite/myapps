@@ -19,7 +19,6 @@ import (
 	"github.com/orchard-suite/platformkit/telemetry"
 
 	"github.com/orchard-suite/myapps/internal/catalog"
-	"github.com/orchard-suite/myapps/internal/graft"
 	"github.com/orchard-suite/myapps/internal/server"
 	"github.com/orchard-suite/myapps/internal/vantage"
 )
@@ -87,10 +86,6 @@ func run(log *slog.Logger) error {
 	}
 	// Each person's self-service actions, as links into the hub's forms.
 	actions := catalog.NewActions(hub, hubURL, ttl, log, metrics.ActionsRead)
-	desk, err := newDesk(metrics, log)
-	if err != nil {
-		return err
-	}
 	asks, err := newAsks(metrics, log)
 	if err != nil {
 		return err
@@ -104,7 +99,7 @@ func run(log *slog.Logger) error {
 		OrreryURL:        hubURL,
 		SignOutURL:       os.Getenv("SIGNOUT_URL"),
 		Requests:         catalog.RequestRoute{Kind: strings.ToUpper(os.Getenv("VANTAGE_REQUEST_KIND")), Scope: os.Getenv("VANTAGE_REQUEST_SCOPE")},
-	}, server.Parts{Tiles: cache, Coverage: coverage, Actions: actions, Icons: icons, Curator: curator, Desk: desk, Asks: asks, Relay: relay, Metrics: metrics}, log)
+	}, server.Parts{Tiles: cache, Coverage: coverage, Actions: actions, Icons: icons, Curator: curator, Asks: asks, Relay: relay, Metrics: metrics}, log)
 	if err != nil {
 		return err
 	}
@@ -132,7 +127,7 @@ func run(log *slog.Logger) error {
 			}
 		}()
 	}
-	log.Info("myapps started", "orrery", os.Getenv("ORRERY_URL"), "actions", actions != nil, "requests", desk != nil, "asks", asks != nil, "decisions", curator != nil && os.Getenv("PUBLIC_URL") != "", "catalog_ttl", ttl.String(), "browser_telemetry", faroURL != "", "faro_relay", faroURL != "" && faroKey != "")
+	log.Info("myapps started", "orrery", os.Getenv("ORRERY_URL"), "actions", actions != nil, "requests", asks != nil && os.Getenv("VANTAGE_REQUEST_KIND") != "" && os.Getenv("VANTAGE_REQUEST_SCOPE") != "", "asks", asks != nil, "decisions", curator != nil && os.Getenv("PUBLIC_URL") != "", "catalog_ttl", ttl.String(), "browser_telemetry", faroURL != "", "faro_relay", faroURL != "" && faroKey != "")
 
 	select {
 	case <-ctx.Done():
@@ -215,24 +210,6 @@ func newCurator(log *slog.Logger) (catalog.Curator, error) {
 	return catalog.NewCurator(raw, token, log)
 }
 
-// newDesk is the Graft request desk people report problems to. It is off
-// unless GRAFT_URL, the desk's token port, GRAFT_TOKEN_FILE, a file
-// holding My Apps' intake token, and PUBLIC_URL, which tells the portal's
-// own pages from another site's, are all set.
-func newDesk(metrics *server.Metrics, log *slog.Logger) (*graft.Client, error) {
-	var unset []string
-	for _, name := range []string{"GRAFT_URL", "GRAFT_TOKEN_FILE", "PUBLIC_URL"} {
-		if os.Getenv(name) == "" {
-			unset = append(unset, name)
-		}
-	}
-	if len(unset) > 0 {
-		log.Info("requests off: " + strings.Join(unset, " and ") + " not set")
-		return nil, nil
-	}
-	return graft.New(os.Getenv("GRAFT_URL"), os.Getenv("GRAFT_TOKEN_FILE"), metrics.GraftCall)
-}
-
 func env(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
 		return v
@@ -240,13 +217,13 @@ func env(key, fallback string) string {
 	return fallback
 }
 
-// newAsks files asks about service offerings in Vantage, signed in as My
-// Apps' module app. It is off unless VANTAGE_URL, the hub;
+// newAsks files asks about service offerings and reports about apps in
+// Vantage, signed in as My Apps' module app. It is off unless VANTAGE_URL, the hub;
 // VANTAGE_TOKEN_URL, VANTAGE_CLIENT_ID, and VANTAGE_SCOPE, the issuer's
 // token endpoint, My Apps' client, and the hub's scope; VANTAGE_ASSERTION_FILE,
 // a file holding the client assertion; and PUBLIC_URL are all set.
-// VANTAGE_REQUEST_KIND and VANTAGE_REQUEST_SCOPE are where an ask goes when
-// its department names no kind or scope of its own.
+// VANTAGE_REQUEST_KIND and VANTAGE_REQUEST_SCOPE are where a report goes,
+// and an ask whose department names no kind or scope of its own.
 func newAsks(metrics *server.Metrics, log *slog.Logger) (*vantage.Client, error) {
 	var unset []string
 	for _, name := range []string{"VANTAGE_URL", "VANTAGE_TOKEN_URL", "VANTAGE_CLIENT_ID", "VANTAGE_SCOPE", "VANTAGE_ASSERTION_FILE", "PUBLIC_URL"} {
@@ -255,7 +232,7 @@ func newAsks(metrics *server.Metrics, log *slog.Logger) (*vantage.Client, error)
 		}
 	}
 	if len(unset) > 0 {
-		log.Info("asks about services off: " + strings.Join(unset, " and ") + " not set")
+		log.Info("asks and reports off: " + strings.Join(unset, " and ") + " not set")
 		return nil, nil
 	}
 	return vantage.New(vantage.Config{

@@ -17,7 +17,6 @@ relations:
 consumes:
 - github/orchard-suite/orrery/actions
 - github/orchard-suite/orrery/catalog
-- github/orchard-suite/graft/cmd/graft/requests
 # What My Apps lets people and agents do: product areas, and in each the
 # features, every one a named group of surfaces (Orchard decision 1011).
 # Pages are the session port's page routes, api its other routes, and

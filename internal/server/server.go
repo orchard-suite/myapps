@@ -22,7 +22,6 @@ import (
 	"github.com/orchard-suite/platformkit/telemetry"
 
 	"github.com/orchard-suite/myapps/internal/catalog"
-	"github.com/orchard-suite/myapps/internal/graft"
 	"github.com/orchard-suite/myapps/internal/vantage"
 )
 
@@ -99,11 +98,9 @@ type Parts struct {
 	Icons *catalog.Icons
 	// Curator writes what admins decide; nil, the admin pages only read.
 	Curator catalog.Curator
-	// Desk is the request desk people report problems to; nil, the portal
-	// offers no requests.
-	Desk *graft.Client
-	// Asks files asks about service offerings in Vantage; nil, the
-	// Services page offers no Ask.
+	// Asks files requests in Vantage, asks about service offerings and
+	// reports about apps, and lists a person's reports; nil, the Services
+	// page offers no Ask and the portal offers no requests.
 	Asks *vantage.Client
 	// Relay answers the browser's telemetry batches.
 	Relay   http.Handler
@@ -118,7 +115,6 @@ type Server struct {
 	actions  *catalog.Actions
 	icons    *catalog.Icons
 	curator  catalog.Curator
-	desk     *graft.Client
 	asks     *vantage.Client
 	pages    map[string]*template.Template
 	relay    http.Handler
@@ -149,7 +145,7 @@ func New(cfg Config, p Parts, log *slog.Logger) (*Server, error) {
 	}
 	cfg.OrreryURL = strings.TrimRight(cfg.OrreryURL, "/")
 	icons := p.Icons
-	s := &Server{cfg: cfg, cache: p.Tiles, coverage: p.Coverage, actions: p.Actions, icons: icons, curator: p.Curator, desk: p.Desk, asks: p.Asks, pages: map[string]*template.Template{}, relay: p.Relay, metrics: p.Metrics, log: log, gate: gate, admin: admin, platform: platform}
+	s := &Server{cfg: cfg, cache: p.Tiles, coverage: p.Coverage, actions: p.Actions, icons: icons, curator: p.Curator, asks: p.Asks, pages: map[string]*template.Template{}, relay: p.Relay, metrics: p.Metrics, log: log, gate: gate, admin: admin, platform: platform}
 	// A page draws a logo only for an icon held, and a monogram otherwise.
 	for name, page := range pages {
 		bound, err := page.Clone()

@@ -80,16 +80,15 @@ https://github.com/orchard-suite/hedge/blob/main/docs/fixtures.md.
 - `internal/server/mappings.go` is the Sources tab: each kind laid out
   against the hub's blueprints (`mappingViews`) and an admin's pick saved
   (`saveMapping`).
-- `internal/graft` is the one place that calls the Graft request desk
-  (`Client.Send`, `Client.List`), with My Apps' intake token read from a
-  file on every call, and a request as a person reads it (`Request.Status`,
-  `Request.Heading`). `internal/server/requests.go` is the page: the form,
-  the person's requests, and the send.
-- `internal/vantage` is the one place that files a request in Vantage
-  (`Client.File`): a `vantage.request.filed` event through the hub's event
-  door, signed in as My Apps' module app with a client assertion read
-  from a file on every sign-in. `internal/server/offerings.go` is the
-  Services page and the ask.
+- `internal/vantage` is the one place that calls Vantage: it files a
+  request (`Client.File`), a `vantage.request.filed` event through the
+  hub's event door, and lists the requests one person filed in a kind
+  (`Client.Mine`), as a person reads each (`Request.Status`,
+  `Request.Heading`). It signs in as My Apps' module app with a client
+  assertion read from a file on every sign-in.
+  `internal/server/offerings.go` is the Services page and the ask;
+  `internal/server/requests.go` is the Requests page: the form, the
+  person's requests, and the send.
 - `internal/server/grid.go` is the admin grid's model: its columns and
   their choices (`gridColumns`) and one application's row (`rowOf`).
   `assets/grid.js` only draws it, and sends a changed cell back to
@@ -98,7 +97,7 @@ https://github.com/orchard-suite/hedge/blob/main/docs/fixtures.md.
 - `internal/server` also holds the portal's own metrics
   (`myapps.catalog.read`, `myapps.landscape.read`, `myapps.actions.read`,
   `myapps.icon.read`, `myapps.catalog.age`, `myapps.tile.open`,
-  `myapps.admin.change`, `myapps.graft.call`, `myapps.vantage.call`). Their
+  `myapps.admin.change`, `myapps.vantage.call`). Their
   names are a contract with the deployment; a rename is a breaking change
   to the dashboards and alerts an estate builds on them.
 - The front-door gate, the Faro relay, the Orrery client, and the logs,
