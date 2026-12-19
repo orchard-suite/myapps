@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.0](https://github.com/orchard-suite/myapps/compare/v2.0.1...v2.1.0) (2026-12-19)
+
+### Features
+
+* **myapps:** follow a folded blueprint ([d08c839](https://github.com/orchard-suite/myapps/commit/d08c8397dcc59b3d46fe2ac2c18360f89b3286af))
+
 ## [2.0.1](https://github.com/orchard-suite/myapps/compare/v2.0.0...v2.0.1) (2026-12-15)
 
 ### Bug Fixes
