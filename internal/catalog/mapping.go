@@ -234,11 +234,22 @@ func nonNilMap[V any](m map[string]V) map[string]V {
 }
 
 // Within keeps only the kinds whose blueprint the hub holds, so nothing is
-// read from, offered toward, or written to a blueprint it lacks.
+// read from, offered toward, or written to a blueprint it lacks. A kind
+// mapped to an id the hub now reads as another blueprint (one renamed, or
+// folded into another) follows it there, so a mapping saved before the
+// change keeps reading.
 func (s Mappings) Within(blueprints []Blueprint) Mappings {
 	held := make(map[string]bool, len(blueprints))
 	for _, b := range blueprints {
 		held[b.ID] = true
+	}
+	now := map[string]string{}
+	for _, b := range blueprints {
+		for _, old := range b.Formerly {
+			if !held[old] {
+				now[old] = b.ID
+			}
+		}
 	}
 	icons := make(map[string]string, len(blueprints))
 	for _, b := range blueprints {
@@ -246,6 +257,9 @@ func (s Mappings) Within(blueprints []Blueprint) Mappings {
 	}
 	out := make(Mappings, len(s))
 	for kind, src := range s {
+		if to, moved := now[src.Blueprint]; moved {
+			src.Blueprint = to
+		}
 		if !held[src.Blueprint] {
 			src.Blueprint = ""
 		}

@@ -40,7 +40,10 @@ type Blueprint struct {
 	Group string `json:"group,omitempty"`
 	// Icon is the blueprint's own icon, which the hub also gives each of
 	// its entities that has none.
-	Icon      string                  `json:"icon,omitempty"`
+	Icon string `json:"icon,omitempty"`
+	// Formerly are the ids the hub still reads as this blueprint: what it
+	// was called before a rename, and the blueprints folded into it.
+	Formerly  []string                `json:"formerly,omitempty"`
 	Fields    map[string]BlueprintBit `json:"fields"`
 	Relations map[string]BlueprintBit `json:"relations"`
 }

@@ -117,7 +117,11 @@ own pushers use: `entra_user` (`email`, `enabled`), `entra_group`
 `user`, `group`), `sw_workload` (`url`), `sw_service` (`origin`: `built`
 or `adopted`), `sw_api` (`external`), and `team`. Departments and service offerings
 have no default: an estate that keeps a service catalog maps them (see
-**Services**). Assignments may instead
+**Services**). Two kinds may read one blueprint: where an estate keeps
+its departments as teams, both map to `team`, and a department is the
+team an offering names as its department. A mapping saved for a
+blueprint the hub has since renamed, or folded into another, reads the
+blueprint that took its place. Assignments may instead
 be kept on the Entra apps, as relations to the people and the groups. A
 workload's address may be a list of host names, such as an ingress's
 `hosts`: the first is read, as https. A
