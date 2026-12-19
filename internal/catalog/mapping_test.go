@@ -106,6 +106,28 @@ func TestDefaultMappingsLeaveOrrerysOwnAlone(t *testing.T) {
 	}
 }
 
+func TestMappingsFollowABlueprintTheHubReadsAsAnother(t *testing.T) {
+	saved := DefaultMappings()
+	saved[MapDepartments] = Mapping{Blueprint: "department", Names: map[string]string{"request_scope": "scope"}}
+	m := saved.Within([]Blueprint{{ID: "team", Formerly: []string{"department", "squad"}}, {ID: "squad", Formerly: []string{"team"}}})
+	if got := m[MapDepartments]; got.Blueprint != "team" || got.Name("request_scope") != "scope" {
+		t.Fatalf("a mapping follows a folded blueprint and keeps its names: %+v", got)
+	}
+	if m.Blueprint(MapTeams) != "team" {
+		t.Fatalf("an id the hub still holds is never followed elsewhere: %+v", m[MapTeams])
+	}
+	offering := Mapping{Blueprint: "offering"}
+	blueprints := []Blueprint{
+		{ID: "team", Formerly: []string{"department"}, Fields: map[string]BlueprintBit{"request_kind": {}, "request_scope": {}}},
+		{ID: "offering", Fields: map[string]BlueprintBit{"summary": {}, "level": {}, "how": {}, "stage": {}, "audience": {}, "target_time": {}, "cost_to_you": {}, "page": {}, "action": {}},
+			Relations: map[string]BlueprintBit{"department": {Target: "team"}, "team": {Target: "team"}, "parent": {Target: "offering"}}},
+	}
+	saved[MapOfferings] = offering
+	if err := saved.Within(blueprints).Check(MapOfferings, offering, blueprints); err != nil {
+		t.Fatalf("an offering's department points where the departments are read now: %v", err)
+	}
+}
+
 func TestMappingsKeepOnlyWhatTheHubHolds(t *testing.T) {
 	m := DefaultMappings().Within([]Blueprint{{ID: "entra_user"}, {ID: "team"}})
 	if m.Blueprint(MapPeople) != "entra_user" || m.Blueprint(MapTeams) != "team" || m.Blueprint(MapEntraApps) != "" || m.Blueprint(MapWorkloads) != "" {

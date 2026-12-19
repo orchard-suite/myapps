@@ -60,7 +60,9 @@ https://github.com/orchard-suite/hedge/blob/main/docs/fixtures.md.
   - `mapping.go`: where the hub holds each kind of thing My Apps reads
     (`MappingSpecs`, `Mappings`, `myapps_mapping`), reading a record into
     My Apps' own names (`Normalize`, `AssignmentsOnApps`), and checking a
-    mapping against the hub (`Check`, `CheckOnApps`).
+    mapping against the hub (`Check`, `CheckOnApps`). `Within` is the one
+    place a saved blueprint id is read against the hub: one the hub reads
+    as another blueprint (`formerly`) follows it there.
   - `offering.go`: service offerings and their departments, read through
     the offerings and departments mappings (`Offerings`, `Departments`),
     laid out by department (`ServiceCatalog`), who sees each (`Shown`),
