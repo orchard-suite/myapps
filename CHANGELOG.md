@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.3.0](https://github.com/orchard-suite/myapps/compare/v2.2.0...v2.3.0) (2026-12-31)
+
+### Features
+
+* **myapps:** shut every port by default ([d1ffb7e](https://github.com/orchard-suite/myapps/commit/d1ffb7e9eb10a404d805b7ef62eb69e1cf73c127))
+
 ## [2.2.0](https://github.com/orchard-suite/myapps/compare/v2.1.1...v2.2.0) (2026-12-31)
 
 ### Features
