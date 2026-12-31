@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.1](https://github.com/orchard-suite/myapps/compare/v2.1.0...v2.1.1) (2026-12-31)
+
+### Bug Fixes
+
+* **myapps:** count a page's lines in one font ([b2ef44d](https://github.com/orchard-suite/myapps/commit/b2ef44dd382ba5a9866ad00c77723b4fc1434448))
+
 ## [2.1.0](https://github.com/orchard-suite/myapps/compare/v2.0.1...v2.1.0) (2026-12-19)
 
 ### Features
