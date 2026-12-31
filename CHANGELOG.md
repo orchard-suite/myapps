@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.0](https://github.com/orchard-suite/myapps/compare/v2.1.1...v2.2.0) (2026-12-31)
+
+### Features
+
+* **myapps:** put each page's data at its top ([6a68edd](https://github.com/orchard-suite/myapps/commit/6a68edd47d6514732aa89470f71ca60959d5086e))
+
 ## [2.1.1](https://github.com/orchard-suite/myapps/compare/v2.1.0...v2.1.1) (2026-12-31)
 
 ### Bug Fixes
