@@ -579,6 +579,8 @@
     button.disabled = true;
     queue = queue.then(function () {
       return post(addForm.action, new URLSearchParams({ name: name })).then(function (body) {
+        var sheet = document.getElementById("addapp");
+        if (sheet && sheet.matches(":popover-open")) sheet.hidePopover();
         rows.push(body.row);
         input.value = "";
         draw();

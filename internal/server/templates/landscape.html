@@ -3,6 +3,7 @@
 {{if .Catalog.Error}}
 <div class="banner" role="status"><strong>Catalog unreachable.</strong> {{if .Catalog.Fetched}}Showing the landscape as it was at {{template "clock" .Catalog.Fetched}}. Status may be out of date.{{else}}No landscape to show yet. Reload in a minute.{{end}}</div>
 {{end}}
+<div class="lhead">
 <div class="phead">
   <h1>The {{.Org}} landscape</h1>
   <p class="lead">Every application the organization offers, placed by what it serves.</p>
@@ -37,6 +38,7 @@
     <button type="button" data-zoom="1" aria-label="Larger cards" title="Larger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
   </div>
   <span class="count" id="lcount" data-total="{{.Count}}">{{.Count}} {{if eq .Count 1}}card{{else}}cards{{end}}</span>
+</div>
 </div>
 
 <div class="wall" id="view-grid" role="tabpanel" aria-labelledby="tab-grid">

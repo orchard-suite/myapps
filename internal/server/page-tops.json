@@ -11,8 +11,7 @@
       "phone": {
         "above": 3,
         "starts": "everyday tools more apps"
-      },
-      "owed": "ORCW-404"
+      }
     },
     {
       "path": "/offerings",
@@ -37,24 +36,22 @@
         "starts": "how to read it applications"
       },
       "phone": {
-        "above": 3,
+        "above": 2,
         "starts": "built here self hosted saas"
-      },
-      "owed": "ORCW-404"
+      }
     },
     {
       "path": "/analytics",
       "for": "how the apps do",
       "at": "#ratings",
       "wide": {
-        "above": 4,
+        "above": 2,
         "starts": "strength of each category each"
       },
       "phone": {
-        "above": 6,
+        "above": 3,
         "starts": "strength of each category everyday"
-      },
-      "owed": "ORCW-404"
+      }
     },
     {
       "path": "/admin",
@@ -65,52 +62,48 @@
         "starts": "name in my apps hosting"
       },
       "phone": {
-        "above": 6,
+        "above": 3,
         "starts": "name in my apps hosting"
-      },
-      "owed": "ORCW-404"
+      }
     },
     {
       "path": "/admin/capabilities",
       "for": "the capabilities",
       "at": ".captree",
       "wide": {
-        "above": 5,
+        "above": 2,
         "starts": "everyday tools apps edit finance"
       },
       "phone": {
-        "above": 9,
+        "above": 2,
         "starts": "everyday tools apps edit finance"
-      },
-      "owed": "ORCW-404"
+      }
     },
     {
       "path": "/admin/sources",
       "for": "where the data comes from",
       "at": ".src",
       "wide": {
-        "above": 3,
+        "above": 2,
         "starts": "people everyone who sign in"
       },
       "phone": {
-        "above": 4,
+        "above": 2,
         "starts": "people everyone who sign in"
-      },
-      "owed": "ORCW-404"
+      }
     },
     {
       "path": "/admin/lenses",
       "for": "the lenses",
       "at": "main .qlist",
       "wide": {
-        "above": 3,
+        "above": 2,
         "starts": "business capability business capability"
       },
       "phone": {
-        "above": 4,
+        "above": 2,
         "starts": "business capability business capability"
-      },
-      "owed": "ORCW-404"
+      }
     },
     {
       "path": "/requests",

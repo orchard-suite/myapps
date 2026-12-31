@@ -5,9 +5,8 @@
 {{end}}
 <div class="phead ahead">
   <div>
-    <p class="eyebrow">Analytics</p>
-    <h1>{{.Lens.Title}}</h1>
-    <p class="lead">How the applications, services, and outside APIs cover each category of {{.Lens.Title}}. A count is not maturity; the strength is your assessment.</p>
+    <h1>{{.Lens.Title}}{{template "why" .Lens.Title}}</h1>
+    <p class="tip" id="about" popover>How the applications, services, and outside APIs cover each category of {{.Lens.Title}}. A count is not maturity; the strength is your assessment.</p>
   </div>
   <nav class="lenses" aria-label="Lens">{{range .Lenses}}<a href="/analytics?lens={{.Blueprint}}" {{if eq .Blueprint $.Lens.Blueprint}}aria-current="page"{{end}}>{{.Title}}</a>{{end}}{{if or .Admin .Platform}}<a class="add" href="/admin/lenses">+ Lens</a>{{end}}</nav>
 </div>

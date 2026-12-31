@@ -1129,4 +1129,10 @@
       .catch(function () {});
   }
   if (document.querySelector("[data-dot]")) setInterval(refresh, 60000);
+
+  // A row of tabs that slides starts where the open tab shows.
+  all(".lenses [aria-current]").forEach(function (tab) {
+    var row = tab.parentElement;
+    if (row.scrollWidth > row.clientWidth) row.scrollLeft = tab.offsetLeft + tab.offsetWidth - row.clientWidth + 4;
+  });
 })();
