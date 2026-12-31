@@ -1,0 +1,130 @@
+{
+  "pages": [
+    {
+      "path": "/",
+      "for": "your apps",
+      "at": "#dock, .minimap",
+      "wide": {
+        "above": 3,
+        "starts": "everyday tools more apps"
+      },
+      "phone": {
+        "above": 3,
+        "starts": "everyday tools more apps"
+      },
+      "owed": "ORCW-404"
+    },
+    {
+      "path": "/offerings",
+      "on": "services",
+      "for": "the services",
+      "at": ".svcgroup",
+      "wide": {
+        "above": 2,
+        "starts": "people laptop for new starters"
+      },
+      "phone": {
+        "above": 2,
+        "starts": "people laptop for new starters"
+      }
+    },
+    {
+      "path": "/landscape",
+      "for": "the map of apps",
+      "at": "#view-grid",
+      "wide": {
+        "above": 3,
+        "starts": "how to read it applications"
+      },
+      "phone": {
+        "above": 3,
+        "starts": "built here self hosted saas"
+      },
+      "owed": "ORCW-404"
+    },
+    {
+      "path": "/analytics",
+      "for": "how the apps do",
+      "at": "#ratings",
+      "wide": {
+        "above": 4,
+        "starts": "strength of each category each"
+      },
+      "phone": {
+        "above": 6,
+        "starts": "strength of each category everyday"
+      },
+      "owed": "ORCW-404"
+    },
+    {
+      "path": "/admin",
+      "for": "the apps",
+      "at": "#grid",
+      "wide": {
+        "above": 2,
+        "starts": "name in my apps hosting"
+      },
+      "phone": {
+        "above": 6,
+        "starts": "name in my apps hosting"
+      },
+      "owed": "ORCW-404"
+    },
+    {
+      "path": "/admin/capabilities",
+      "for": "the capabilities",
+      "at": ".captree",
+      "wide": {
+        "above": 5,
+        "starts": "everyday tools apps edit finance"
+      },
+      "phone": {
+        "above": 9,
+        "starts": "everyday tools apps edit finance"
+      },
+      "owed": "ORCW-404"
+    },
+    {
+      "path": "/admin/sources",
+      "for": "where the data comes from",
+      "at": ".src",
+      "wide": {
+        "above": 3,
+        "starts": "people everyone who sign in"
+      },
+      "phone": {
+        "above": 4,
+        "starts": "people everyone who sign in"
+      },
+      "owed": "ORCW-404"
+    },
+    {
+      "path": "/admin/lenses",
+      "for": "the lenses",
+      "at": "main .qlist",
+      "wide": {
+        "above": 3,
+        "starts": "business capability business capability"
+      },
+      "phone": {
+        "above": 4,
+        "starts": "business capability business capability"
+      },
+      "owed": "ORCW-404"
+    },
+    {
+      "path": "/requests",
+      "on": "services",
+      "for": "your requests",
+      "at": ".reqform",
+      "wide": {
+        "above": 2,
+        "starts": "report problem or ask for"
+      },
+      "phone": {
+        "above": 2,
+        "starts": "report problem or ask for"
+      }
+    }
+  ]
+}
