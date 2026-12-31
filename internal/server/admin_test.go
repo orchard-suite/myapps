@@ -146,7 +146,7 @@ func TestAnalyticsIsForThePlatformRole(t *testing.T) {
 		t.Fatalf("/coverage moved to /analytics, got %d %s", rec.Code, rec.Header().Get("Location"))
 	}
 	body := h.as(http.MethodGet, "/analytics?lens=plat_pillar", "user@example.com", "Platform", nil, "").Body.String()
-	for _, want := range []string{"<h1>Platform pillar</h1>", "Strength of each category", "<h2>Overlap</h2>", `data-card="git/example/atlas"`, `data-card="portal"`, `<summary>Assess<span class="for sr"> Catalog and ownership</span></summary>`} {
+	for _, want := range []string{"<h1>Platform pillar<", "Strength of each category", "<h2>Overlap</h2>", `data-card="git/example/atlas"`, `data-card="portal"`, `<summary>Assess<span class="for sr"> Catalog and ownership</span></summary>`} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("pillar analytics lacks %q", want)
 		}

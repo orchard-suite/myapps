@@ -604,7 +604,7 @@ func TestLandscapePageRenders(t *testing.T) {
 		`<li class="flow live"><span class="peer">git/example/ember</span><span class="carries">Atlas catalog API</span><span class="chip state">Live</span></li>`,
 		"More apps",
 		`<a href="/analytics?lens=plat_pillar" aria-current="page">Platform pillar</a>`,
-		"<h1>Platform pillar</h1>",
+		"<h1>Platform pillar<",
 	} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("the landscape page lacks %q", want)

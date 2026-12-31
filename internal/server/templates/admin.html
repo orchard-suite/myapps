@@ -33,10 +33,14 @@
         <div class="rowpop" id="grid-columns"></div>
       </details>
       {{if .Writable}}
+      <button type="button" class="button small gplus" popovertarget="addapp" aria-label="Add an application"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <div class="gform" id="addapp" popover>
+      <h2>Add an application</h2>
       <form class="gadd" id="grid-add" method="post" action="/admin/applications">
         <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input name="name" required maxlength="80" placeholder="Add an application" aria-label="New application's name" autocomplete="off"></label>
         <button class="button small">Add</button>
       </form>
+      </div>
       {{end}}
     </div>
     {{else if and .Writable .Suggestions}}
@@ -85,13 +89,14 @@
 
 {{define "capabilities"}}
 <div class="atop">
-  <h1>Business capabilities</h1>
-  <p class="lead">What the organization does, such as Finance or Shipping. Home and the Landscape group apps by these. Rename one freely: apps stay on it.</p>
+  <h1>Business capabilities{{template "why" "Business capabilities"}}</h1>
+  <p class="tip" id="about" popover>What the organization does, such as Finance or Shipping. Home and the Landscape group apps by these. Rename one freely: apps stay on it.</p>
+  {{if .Writable}}<button type="button" class="button plus" popovertarget="add" aria-label="Add a capability"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add a capability</span></button>{{end}}
 </div>
 {{if .Writable}}
-<form class="card capadd" method="post" action="/admin/capabilities">
+<form class="sheet" id="add" popover method="post" action="/admin/capabilities">
   <h2>Add a capability</h2>
-  <label>Name <input name="name" required maxlength="80" placeholder="Finance"></label>
+  <label>Name <input name="name" required maxlength="80" placeholder="Finance" autofocus></label>
   <label>Part of
     <select name="parent"><option value="">Nothing: a top capability</option>{{range .Tree}}<option value="{{.Category.Key}}">{{if .Depth}}{{range $i := indentDots .Depth}}· {{end}}{{end}}{{.Category.Name}}</option>{{end}}</select>
   </label>
@@ -131,8 +136,8 @@
 
 {{define "lenses"}}
 <div class="atop">
-  <h1>Lenses</h1>
-  <p class="lead">The classifications Analytics measures. Business capabilities always come first. Add any other, such as a department's pillars, to see how the apps cover it.</p>
+  <h1>Lenses{{template "why" "Lenses"}}</h1>
+  <p class="tip" id="about" popover>The classifications Analytics measures. Business capabilities always come first. Add any other, such as a department's pillars, to see how the apps cover it.</p>
 </div>
 <ul class="qlist">
 {{range .Lenses}}
@@ -158,8 +163,8 @@
 
 {{define "sources"}}
 <div class="atop">
-  <h1>Sources</h1>
-  <p class="lead">Where My Apps reads each kind of thing in this hub. Pick the blueprint and save; then pick which of its fields and relations carry each part. A part left at None is not read.</p>
+  <h1>Sources{{template "why" "Sources"}}</h1>
+  <p class="tip" id="about" popover>Where My Apps reads each kind of thing in this hub. Pick the blueprint and save; then pick which of its fields and relations carry each part. A part left at None is not read.</p>
 </div>
 <div class="srcs">
 {{range $m := .Mappings}}
