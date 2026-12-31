@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.3.1](https://github.com/orchard-suite/myapps/compare/v2.3.0...v2.3.1) (2026-12-31)
+
+### Bug Fixes
+
+* **myapps:** take the newest security patches ([891a165](https://github.com/orchard-suite/myapps/commit/891a16537edf063a993ca199feeeae65c70a681b))
+
 ## [2.3.0](https://github.com/orchard-suite/myapps/compare/v2.2.0...v2.3.0) (2026-12-31)
 
 ### Features
