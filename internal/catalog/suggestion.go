@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // EntraApp is what Orrery's Entra pusher says about one enterprise app.

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/orchard-suite/platformkit/door"
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/door"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // Orrery reads tiles and the landscape from an Orrery hub.

@@ -3,8 +3,7 @@ module github.com/orchard-suite/myapps
 go 1.27.3
 
 require (
-	github.com/orchard-suite/platformkit v1.3.2
-	github.com/orchard-suite/platformkit/v3 v3.19.6
+	github.com/orchard-suite/platformkit/v3 v3.22.0
 	go.opentelemetry.io/otel v1.47.0
 	go.opentelemetry.io/otel/metric v1.47.0
 	go.opentelemetry.io/otel/trace v1.47.0

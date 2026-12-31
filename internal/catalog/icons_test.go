@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // fakeIcons answers from a map, counting each ask, its theme, and the

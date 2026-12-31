@@ -18,6 +18,7 @@ func (h *harness) asViewing(method, path, email, groups, viewed string, form url
 	req.Header.Set("X-Forwarded-Email", email)
 	req.Header.Set("X-Forwarded-Groups", groups)
 	req.Header.Set("Origin", own)
+	req.Host = "myapps.example.org"
 	if form != nil {
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	}

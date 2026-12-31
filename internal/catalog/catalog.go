@@ -11,7 +11,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // Category is one place in a classification: a business capability, a

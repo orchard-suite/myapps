@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // BuiltOrigin is the origin of a service the organization built itself.

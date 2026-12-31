@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // fixture reads the landscape's entities as Orrery lists them.

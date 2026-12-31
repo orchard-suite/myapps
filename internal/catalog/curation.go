@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // AssessmentBlueprint is My Apps' record of a coverage assessment: how

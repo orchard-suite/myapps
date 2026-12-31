@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/orchard-suite/myapps/internal/catalog"
-	"github.com/orchard-suite/platformkit/door"
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/door"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // The Sources tab: where My Apps reads each kind of thing in this hub. The

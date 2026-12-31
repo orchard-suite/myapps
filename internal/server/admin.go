@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/orchard-suite/platformkit/door"
+	"github.com/orchard-suite/platformkit/v3/door"
 
 	"github.com/orchard-suite/myapps/internal/catalog"
 )

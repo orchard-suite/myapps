@@ -77,7 +77,9 @@ application links to the outside API it is. It lives in Orrery as
 - `/v1/apps` the tiles a person may open, as JSON.
 - `/v1/landscape?lens=<blueprint>` one lens as JSON: `{lens, categories,
   cards, edges, sources, sourcesKnown, catalog}`. A card that is an
-  application names it in `app`.
+  application names it in `app`. Only whoever may open Analytics picks a
+  lens; everyone else is answered the wall `/landscape` draws, with no
+  sources.
 - `/icons/{name}` a logo, read from Orrery (see **Logos**).
 - `/apple-touch-icon.png`, `/icon-192.png`, `/icon-512.png`, and
   `/manifest.webmanifest`: what a phone or a desktop reads to add the
@@ -85,6 +87,14 @@ application links to the outside API it is. It lives in Orrery as
   `/assets/`. The icon's source is `internal/server/assets/app-icon.svg`;
   render each PNG from it with `rsvg-convert -w N -h N`.
 - `/healthz` and `POST /api/telemetry` on a second port, open to anyone.
+
+Every other route on both ports is shut to whoever does not say who they
+are, before the route runs; the public ones are listed in `session` and
+`open` in `internal/server`, each with its reason. A change another site
+sends is refused, and only the portal's own pages may frame it. Whoever
+keeps trying doors nobody opens is logged and counted in
+`myapps.abuse.suspected`; `myapps.auth` counts who was let in and who was
+not.
 
 Below the tiles, **Things you can do** lists the self-service actions the
 signed-in person may run in Orrery, asked of Orrery as that person
@@ -464,6 +474,7 @@ curl -H 'X-Forwarded-Email: user@example.com' -H 'X-Forwarded-Groups: Staff' loc
 | `LOG_LEVEL` | `debug`, `info`, `warn`, `error` | `info` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | OTLP traces and metrics go here; unset, nowhere | off |
 | `OTEL_SERVICE_NAME` | the service name on the OTLP resource | `myapps` |
+| `CLIENT_ADDRESS_HEADER` | the header the proxy in front writes a caller's address to, such as `Cf-Connecting-Ip`, so each caller is counted apart; name it only where the proxy replaces what a caller sent | the connection's own |
 | `FARO_URL` | the Grafana Faro collector the browser's telemetry is relayed to; set, the page loads the Faro SDK | off |
 | `FARO_API_KEY` | the collector's key; without it batches are accepted and dropped | off |
 

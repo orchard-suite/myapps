@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // Action is a self-service action a person may run, as a link into the

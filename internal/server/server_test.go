@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/orchard-suite/platformkit/faro"
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/faro"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 
 	"github.com/orchard-suite/myapps/internal/catalog"
 )
@@ -459,7 +459,7 @@ func TestOpenPort(t *testing.T) {
 	}
 	rec = httptest.NewRecorder()
 	h.open.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/apps", nil))
-	if rec.Code != http.StatusNotFound {
+	if rec.Code != http.StatusUnauthorized {
 		t.Fatalf("the open port should not serve the apps, got %d", rec.Code)
 	}
 }
@@ -533,7 +533,7 @@ func TestIconsAreServedFromTheCache(t *testing.T) {
 		"Content-Type":            "image/svg+xml",
 		"Cache-Control":           "private, max-age=300",
 		"X-Content-Type-Options":  "nosniff",
-		"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+		"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'",
 		"ETag":                    `"0123456789abcdef"`,
 	} {
 		if got := rec.Header().Get(header); got != want {
@@ -541,7 +541,7 @@ func TestIconsAreServedFromTheCache(t *testing.T) {
 		}
 	}
 	png := h.get("/icons/beacon", "Staff")
-	if png.Code != http.StatusOK || png.Header().Get("Content-Type") != "image/png" || png.Header().Get("Content-Security-Policy") != "" {
+	if png.Code != http.StatusOK || png.Header().Get("Content-Type") != "image/png" || strings.Contains(png.Header().Get("Content-Security-Policy"), "default-src") {
 		t.Fatalf("a png answered %d %v", png.Code, png.Header())
 	}
 	req := httptest.NewRequest(http.MethodGet, "/icons/portal", nil)

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // An application is a defined deployment people in the organization use:

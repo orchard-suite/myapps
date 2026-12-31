@@ -18,8 +18,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/orchard-suite/platformkit/door"
-	"github.com/orchard-suite/platformkit/telemetry"
+	"github.com/orchard-suite/platformkit/v3/door"
+	"github.com/orchard-suite/platformkit/v3/guard"
+	"github.com/orchard-suite/platformkit/v3/telemetry"
 
 	"github.com/orchard-suite/myapps/internal/catalog"
 	"github.com/orchard-suite/myapps/internal/vantage"
@@ -60,6 +61,9 @@ type Config struct {
 	// https://myapps.example.org. A decision on the admin page is taken
 	// only from a page with this origin; empty, the admin page only reads.
 	PublicURL string
+	// AddressHeader is the header the proxy in front writes a caller's
+	// address to; empty takes the connection's own.
+	AddressHeader string
 	// OrreryURL is where people open Orrery, for its approvals list and
 	// the request-access action; empty, the pages link to neither.
 	OrreryURL string
@@ -169,9 +173,13 @@ func (s *Server) refuse(w http.ResponseWriter, r *http.Request, status int, mess
 	s.message(w, r, status, title, message)
 }
 
-// Session is the signed-in port: the pages, the JSON, and the tile opener.
-func (s *Server) Session() http.Handler {
-	mux := http.NewServeMux()
+// Session is the signed-in port: the pages, the JSON, and the tile opener,
+// as an admin's view of somebody else sees them while one is on.
+func (s *Server) Session() http.Handler { return telemetry.Handler(s.viewAs(s.session()), "session") }
+
+func (s *Server) session() *guard.Port {
+	mux := guard.NewMux()
+	public := []guard.Door{{Pattern: "GET /assets/", Why: "the refusal page is drawn with them, and they hold nothing of the estate"}}
 	mux.Handle("GET /{$}", s.gate.Func(s.pageApps))
 	mux.Handle("GET "+offeringsPath, s.gate.Func(s.pageOfferings))
 	if s.asksOn() {
@@ -188,7 +196,7 @@ func (s *Server) Session() http.Handler {
 	mux.Handle("POST /analytics/assess", s.platform.Wrap(s.sameOrigin(http.HandlerFunc(s.assess))))
 	mux.Handle("GET /v1/apps", s.gate.Func(s.apiApps))
 	mux.Handle("GET /v1/landscape", s.gate.Func(s.apiLandscape))
-	mux.Handle("GET /open/{key}", s.gate.Func(s.open))
+	mux.Handle("GET /open/{key}", s.gate.Func(s.openTile))
 	mux.Handle("GET /icons/{name}", s.gate.Func(s.icon))
 	mux.Handle("GET /admin", s.admin.Func(s.pageAdmin))
 	mux.Handle("POST /admin/applications", s.admin.Wrap(s.sameOrigin(http.HandlerFunc(s.saveApplication))))
@@ -216,21 +224,38 @@ func (s *Server) Session() http.Handler {
 	mux.Handle("GET /assets/", http.StripPrefix("/assets/", s.assets()))
 	for path, typ := range installFiles {
 		mux.Handle("GET "+path, installFile(path, typ))
+		public = append(public, guard.Door{Pattern: "GET " + path, Why: "a device that installs the portal reads it with no session"})
 	}
-	return telemetry.Handler(s.viewAs(mux), "session")
+	return s.port(mux, guard.Config{Kind: guard.People, Public: public, Refuse: s.refuse})
 }
 
 // Open is the port anything may reach: the health check and the browser
 // telemetry relay. Nothing here identifies a person, so a relayed batch
 // carries no user.
-func (s *Server) Open() http.Handler {
-	mux := http.NewServeMux()
+func (s *Server) Open() http.Handler { return telemetry.Handler(s.open(), "open") }
+
+func (s *Server) open() *guard.Port {
+	mux := guard.NewMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		_, _ = w.Write([]byte("ok\n"))
 	})
 	mux.Handle("POST /api/telemetry", s.relay)
-	return telemetry.Handler(mux, "open")
+	return s.port(mux, guard.Config{Kind: guard.Machines, Public: []guard.Door{
+		{Pattern: "GET /healthz", Why: "the kubelet asks whether the process is up"},
+		{Pattern: "POST /api/telemetry", Why: "a page reports how it felt even as its session ends; a batch names nobody"},
+	}})
+}
+
+// port guards mux. A bad list of public doors is a mistake in this package,
+// so it stops the program.
+func (s *Server) port(mux *guard.Mux, cfg guard.Config) *guard.Port {
+	cfg.Service, cfg.AddressHeader = Service, s.cfg.AddressHeader
+	p, err := guard.New(mux, cfg, s.log)
+	if err != nil {
+		panic(err)
+	}
+	return p
 }
 
 func (s *Server) assets() http.Handler {
@@ -303,7 +328,7 @@ func (s *Server) pageApps(w http.ResponseWriter, r *http.Request) {
 func (s *Server) pageLandscape(w http.ResponseWriter, r *http.Request) {
 	snap := s.coverage.Get(r.Context())
 	d := s.cache.Get(r.Context()).Value
-	l := snap.Value.Landscape(snap.Value.Lens(catalog.CapabilityBlueprint), d.Applications, false, s.cfg.OrreryURL)
+	l := s.wall(snap.Value, d)
 	names := map[string]string{catalog.OtherKey: catalog.Other(l.Categories).Name}
 	for _, c := range l.Categories {
 		names[c.Key] = c.Name
@@ -321,6 +346,12 @@ func (s *Server) pageLandscape(w http.ResponseWriter, r *http.Request) {
 		"Adoptions": catalog.Adoptions,
 		"Catalog":   catalogState(snap),
 	})
+}
+
+// wall is the landscape everyone sees: the applications, by business
+// capability.
+func (s *Server) wall(c catalog.Coverage, d catalog.Directory) catalog.Landscape {
+	return c.Landscape(c.Lens(catalog.CapabilityBlueprint), d.Applications, false, s.cfg.OrreryURL)
 }
 
 // requestFor is where this person asks for an application they may not
@@ -392,8 +423,14 @@ type landscapeAnswer struct {
 	Catalog      catalogInfo      `json:"catalog"`
 }
 
+// apiLandscape is any lens for whoever may open Analytics, and the wall
+// /landscape draws, without the sources, for everyone else.
 func (s *Server) apiLandscape(w http.ResponseWriter, r *http.Request) {
-	snap, _, l := s.lensOf(r)
+	snap, d, l := s.lensOf(r)
+	if !door.From(r.Context()).HasAny(AdminRole, PlatformRole) {
+		l = s.wall(snap.Value, d)
+		l.Sources, l.SourcesKnown = nil, false
+	}
 	out := landscapeAnswer{Lens: l.Lens, Categories: l.Categories, Cards: l.Cards, Edges: l.Edges, Sources: l.Sources, SourcesKnown: l.SourcesKnown, Catalog: catalogState(snap)}
 	if out.Categories == nil {
 		out.Categories = []catalog.Category{}
@@ -443,7 +480,7 @@ func (s *Server) apiApps(w http.ResponseWriter, r *http.Request) {
 
 // open counts the tile by category and sends the person to the app. A tile
 // the person may not see is not there.
-func (s *Server) open(w http.ResponseWriter, r *http.Request) {
+func (s *Server) openTile(w http.ResponseWriter, r *http.Request) {
 	key := r.PathValue("key")
 	snap, apps := s.visible(r)
 	for _, a := range apps {
