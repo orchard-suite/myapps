@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/orchard-suite/platformkit/door"
+	"github.com/orchard-suite/platformkit/v3/door"
 
 	"github.com/orchard-suite/myapps/internal/catalog"
 	"github.com/orchard-suite/myapps/internal/vantage"

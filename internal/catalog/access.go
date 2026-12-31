@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // Person is someone as Entra knows them: their entra_user key and the

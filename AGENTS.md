@@ -16,7 +16,10 @@ https://github.com/orchard-suite/hedge/blob/main/docs/fixtures.md.
 
 - `cmd/myapps` is the server. One Go module, one static binary, templates
   and assets embedded.
-- `internal/server` answers on two ports, one per kind of caller:
+- `internal/server` answers on two ports, one per kind of caller, each the
+  kit's `guard.Port`: a route is shut to a stranger until its pattern is on
+  the port's public list with a reason, and `shut_test.go` walks every
+  route:
   - `Session` (8080): the pages (`/`, `/offerings`, `/landscape`, `/analytics`,
     `/admin`, `/admin/capabilities`, `/admin/lenses`), `/v1/apps`,
     `/v1/landscape`, `/open/{key}`, `/icons/{name}`, `/assets/`, the install files

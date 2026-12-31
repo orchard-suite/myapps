@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // A service offering is something a department or a team offers the rest

@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/orchard-suite/myapps/internal/catalog"
-	"github.com/orchard-suite/platformkit/door"
+	"github.com/orchard-suite/platformkit/v3/door"
 )
 
 // An admin may see the portal as another person, read-only, to check that

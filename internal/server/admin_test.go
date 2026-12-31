@@ -12,7 +12,7 @@ import (
 	"testing"
 
 	"github.com/orchard-suite/myapps/internal/catalog"
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // withProducts is a harness whose catalog holds the products fixture.
@@ -46,6 +46,7 @@ func (h *harness) as(method, path, email, groups string, form url.Values, origin
 	}
 	if origin != "" {
 		req.Header.Set("Origin", origin)
+		req.Host = "myapps.example.org"
 	}
 	rec := httptest.NewRecorder()
 	h.session.ServeHTTP(rec, req)
@@ -274,6 +275,7 @@ func (h *harness) asGrid(path string, form url.Values) *httptest.ResponseRecorde
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Origin", own)
+	req.Host = "myapps.example.org"
 	rec := httptest.NewRecorder()
 	h.session.ServeHTTP(rec, req)
 	return rec

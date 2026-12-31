@@ -14,9 +14,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/orchard-suite/platformkit/faro"
-	"github.com/orchard-suite/platformkit/orrery"
-	"github.com/orchard-suite/platformkit/telemetry"
+	"github.com/orchard-suite/platformkit/v3/faro"
+	"github.com/orchard-suite/platformkit/v3/orrery"
+	"github.com/orchard-suite/platformkit/v3/telemetry"
 
 	"github.com/orchard-suite/myapps/internal/catalog"
 	"github.com/orchard-suite/myapps/internal/server"
@@ -96,6 +96,7 @@ func run(log *slog.Logger) error {
 		Version:          version,
 		BrowserTelemetry: faroURL != "",
 		PublicURL:        os.Getenv("PUBLIC_URL"),
+		AddressHeader:    os.Getenv("CLIENT_ADDRESS_HEADER"),
 		OrreryURL:        hubURL,
 		SignOutURL:       os.Getenv("SIGNOUT_URL"),
 		Requests:         catalog.RequestRoute{Kind: strings.ToUpper(os.Getenv("VANTAGE_REQUEST_KIND")), Scope: os.Getenv("VANTAGE_REQUEST_SCOPE")},

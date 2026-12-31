@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // productFixture reads testdata/products.json, by blueprint.

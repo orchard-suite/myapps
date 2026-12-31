@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/orchard-suite/platformkit/orrery"
+	"github.com/orchard-suite/platformkit/v3/orrery"
 )
 
 // A landscape is one lens over the catalog: the lens's categories, every
