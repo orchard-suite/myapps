@@ -510,7 +510,7 @@ dashboards. The session port must be reachable only through the proxy.
 ## Developing
 
 ```bash
-make check   # gofmt, go vet, go test
+make check   # the security scan, gofmt, go vet, go test
 make build   # dist/myapps
 make docker  # the linux/amd64 image
 ```

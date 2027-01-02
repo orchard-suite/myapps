@@ -3,10 +3,10 @@ VERSION := $(shell cut -d' ' -f1 VERSION)
 LDFLAGS := -s -w -X main.version=$(VERSION)
 IMAGE := ghcr.io/orchard-suite/myapps
 
-.PHONY: check test build docker run land
+.PHONY: check test build docker run land scan
 
 # Everything that must pass before a commit.
-check:
+check: scan
 	@test -z "$$(gofmt -l .)" || { gofmt -l .; echo "gofmt: the files above need formatting" >&2; exit 1; }
 	go vet ./...
 	go test ./...
@@ -30,3 +30,8 @@ run: build
 # lands and signs its proof. From a worktree: make land BRANCH=<branch>.
 land:
 	release-damnit land $(BRANCH)
+
+# Security flaws: the scanner reads what this change adds, and laws/caliper.yaml
+# says what stops it. A machine without code-scan says so and goes on.
+scan:
+	@if command -v code-scan >/dev/null; then code-scan; else echo "scan: code-scan is not installed here, so the code was not scanned" >&2; fi
